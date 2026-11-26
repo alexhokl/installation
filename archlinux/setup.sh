@@ -35,7 +35,9 @@ arch-chroot /mnt passwd $USER_NAME
 
 arch-chroot /mnt ./root_setup.sh
 
-arch-chroot /mnt sed -i -e "s|GRUB_CMDLINE_LINUX=\"\"|GRUB_CMDLINE_LINUX=\"cryptdevice=${PARTITION_ENCRYPTED}:secret resume=/dev/mapper/arch-swap\"|g" /etc/default/grub
+# sd-encrypt (systemd initramfs) reads rd.luks.name, not cryptdevice
+LUKS_UUID=$(blkid -s UUID -o value ${PARTITION_ENCRYPTED})
+arch-chroot /mnt sed -i -e "s|GRUB_CMDLINE_LINUX=\"\"|GRUB_CMDLINE_LINUX=\"rd.luks.name=${LUKS_UUID}=secret root=/dev/mapper/arch-root resume=/dev/mapper/arch-swap\"|g" /etc/default/grub
 arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg
 
 arch-chroot /mnt systemctl enable dhcpcd@$ETHERNET_INTERFACE
