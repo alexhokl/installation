@@ -32,4 +32,3 @@ open-recent
 prettier-atom
 react
 todo-show
-

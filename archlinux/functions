@@ -27,7 +27,8 @@ update_all() {
 }
 
 install_all() {
-  install_have
+  # misc.j3ss.co no longer resolves
+  # install_have
   install_sc_im
   install_another_redis_desktop_manager
   install_gcpdiag
@@ -45,12 +46,13 @@ install_all() {
 #   cat $HOME/git/installation/azuredatastudio.extensions | xargs -n 1 /usr/bin/azuredatastudio --force --install-extension
 # }
 
-install_have() {
-  LOCAL_BIN=/usr/local/bin
-
-  sudo curl -o $LOCAL_BIN/have -sSL https://misc.j3ss.co/binaries/have
-  sudo chmod a+x $LOCAL_BIN/have
-}
+# misc.j3ss.co no longer resolves
+# install_have() {
+#   LOCAL_BIN=/usr/local/bin
+#
+#   sudo curl -o $LOCAL_BIN/have -sSL https://misc.j3ss.co/binaries/have
+#   sudo chmod a+x $LOCAL_BIN/have
+# }
 
 install_opam_packages() {
   opam update
@@ -71,7 +73,7 @@ install_mermaid_ascii() {
   LOCAL_BIN=/usr/local/bin
   _VERSION=$(jq -r '."AlexanderGrooff/mermaid-ascii"' $HOME/git/installation/versions_on_github.json)
 
-  curl -o $INSTALL_DIR/mermaid-ascii.tar.gz -sSL https://github.com/AlexanderGrooff/mermaid-ascii/releases/download/${_VERSION}/mermaid-ascii_Linux_x86_64.tar.gz
+  curl -o $INSTALL_DIR/mermaid-ascii.tar.gz -fsSL https://github.com/AlexanderGrooff/mermaid-ascii/releases/download/${_VERSION}/mermaid-ascii_Linux_x86_64.tar.gz || return
   tar xzf $INSTALL_DIR/mermaid-ascii.tar.gz -C $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/mermaid-ascii $LOCAL_BIN/
 }

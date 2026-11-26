@@ -7,7 +7,6 @@ sudo ACCEPT_EULA=Y apt install -y \
 	bison \
 	build-essential \
 	calcurse \
-	cgroupfs-mount \
 	cmake \
 	containerd.io \
 	dkms \

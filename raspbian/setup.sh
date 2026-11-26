@@ -1,6 +1,7 @@
 #!/bin/bash
 
 sudo apt update
+sudo apt install -y lsb-release
 
 SOURCE_LIST_DIR=/etc/apt/sources.list.d
 DISTRIBUTION=$(. /etc/os-release; echo $ID)
@@ -23,6 +24,9 @@ echo "deb [signed-by=/usr/share/keyrings/kubernetes-apt-keyring.gpg] https://pkg
 # tailscale
 curl -fsSL https://pkgs.tailscale.com/stable/${DISTRIBUTION}/${DISTRIBUTION_RELEASE}.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg > /dev/null
 curl -fsSL https://pkgs.tailscale.com/stable/${DISTRIBUTION}/${DISTRIBUTION_RELEASE}.tailscale-keyring.list | sudo tee $SOURCE_LIST_DIR/tailscale.list
+
+# creates the wireshark group so the user can be added to it below
+echo "wireshark-common wireshark-common/install-setuid boolean true" | sudo debconf-set-selections
 
 sudo apt update
 sudo apt -y upgrade

@@ -92,3 +92,6 @@ sudo mkdir -p /usr/local/bin
 sudo ln -sf /opt/homebrew/bin/pinentry-mac /usr/local/bin/pinentry
 
 bash <(curl --proto '=https' --tlsv1.2 -sSf https://setup.atuin.sh)
+
+# after atuin, as install_all registers the atuin MCP server
+install_all

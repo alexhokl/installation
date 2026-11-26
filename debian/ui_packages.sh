@@ -17,7 +17,10 @@ sudo ACCEPT_EULA=Y apt install -y \
 		rxvt-unicode \
 		scrot \
 		suckless-tools \
-		torbrowser-launcher \
 		xcompmgr
 
 sudo apt install -y signal-desktop
+# proton-vpn-gnome-desktop comes from the Proton VPN repository added in setup.sh
+sudo apt install -y proton-vpn-gnome-desktop
+# torbrowser-launcher is in contrib, which may not be enabled
+sudo apt install -y torbrowser-launcher

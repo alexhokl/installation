@@ -34,13 +34,14 @@ install_all() {
   # Azure Data Studio was retired in Feb 2026
   # install_azure_data_studio
   install_go
-  install_flutter
+  # flutter is already cloned by repo_list in setup.sh
+  # install_flutter
   install_android_studio
   install_icdiff
   install_lolcat
-  install_have
+  # misc.j3ss.co no longer resolves
+  # install_have
   install_speedtest
-  install_hey
   install_nuget
   install_sc_im
   install_vscode_extensions
@@ -135,7 +136,7 @@ install_android_studio() {
   LOCAL_BIN=/usr/local/bin
   INSTALL_PATH=/opt/android-studio
 
-  curl -o $INSTALL_DIR/android-studio.tar.gz -sSL https://redirector.gvt1.com/edgedl/android/studio/ide-zips/4.1.2.0/android-studio-ide-201.7042882-linux.tar.gz
+  curl -o $INSTALL_DIR/android-studio.tar.gz -fsSL https://redirector.gvt1.com/edgedl/android/studio/ide-zips/4.1.2.0/android-studio-ide-201.7042882-linux.tar.gz || return
   if [ -d "$INSTALL_PATH" ]; then
     sudo rm -rf $INSTALL_PATH
   fi
@@ -168,25 +169,19 @@ install_lolcat() {
   sudo chmod a+x $LOCAL_BIN/lolcat
 }
 
-install_have() {
-  LOCAL_BIN=/usr/local/bin
-
-  sudo curl -o $LOCAL_BIN/have -sSL https://misc.j3ss.co/binaries/have
-  sudo chmod a+x $LOCAL_BIN/have
-}
+# misc.j3ss.co no longer resolves
+# install_have() {
+#   LOCAL_BIN=/usr/local/bin
+#
+#   sudo curl -o $LOCAL_BIN/have -sSL https://misc.j3ss.co/binaries/have
+#   sudo chmod a+x $LOCAL_BIN/have
+# }
 
 install_speedtest() {
   LOCAL_BIN=/usr/local/bin
 
   sudo curl -o $LOCAL_BIN/speedtest -sS https://raw.githubusercontent.com/sivel/speedtest-cli/master/speedtest.py
   sudo chmod a+x $LOCAL_BIN/speedtest
-}
-
-install_hey() {
-  LOCAL_BIN=/usr/local/bin
-
-  sudo curl -o $LOCAL_BIN/hey -sSL https://storage.googleapis.com/hey-release/hey_linux_amd64
-  sudo chmod a+x $LOCAL_BIN/hey
 }
 
 install_nuget() {
@@ -294,7 +289,7 @@ install_git_sizer() {
     return
   fi
 
-  curl -o $INSTALL_DIR/git-sizer.zip -sSL https://github.com/github/git-sizer/releases/download/v${_VERSION}/git-sizer-${_VERSION}-linux-amd64.zip
+  curl -o $INSTALL_DIR/git-sizer.zip -fsSL https://github.com/github/git-sizer/releases/download/v${_VERSION}/git-sizer-${_VERSION}-linux-amd64.zip || return
   unzip $INSTALL_DIR/git-sizer.zip -d $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/git-sizer $LOCAL_BIN/
 }
@@ -317,7 +312,7 @@ install_awscli() {
   fi
   INSTALL_DIR=$(mktemp -d)
   LOCAL_BIN=/usr/local/bin
-  curl -sSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o $INSTALL_DIR/aws.zip
+  curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o $INSTALL_DIR/aws.zip || return
   unzip $INSTALL_DIR/aws.zip -d $INSTALL_DIR/
   if [[ -n "$_CURRENT_PATH" ]]; then
     sudo $INSTALL_DIR/aws/install --update
@@ -340,14 +335,14 @@ install_mermaid_ascii() {
   LOCAL_BIN=/usr/local/bin
   _VERSION=$(jq -r '."AlexanderGrooff/mermaid-ascii"' $HOME/git/installation/versions_on_github.json)
 
-  curl -o $INSTALL_DIR/mermaid-ascii.tar.gz -sSL https://github.com/AlexanderGrooff/mermaid-ascii/releases/download/${_VERSION}/mermaid-ascii_Linux_x86_64.tar.gz
+  curl -o $INSTALL_DIR/mermaid-ascii.tar.gz -fsSL https://github.com/AlexanderGrooff/mermaid-ascii/releases/download/${_VERSION}/mermaid-ascii_Linux_x86_64.tar.gz || return
   tar xzf $INSTALL_DIR/mermaid-ascii.tar.gz -C $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/mermaid-ascii $LOCAL_BIN/
 }
 
 install_cloudflared() {
   INSTALL_DIR=$(mktemp -d)
-  curl -o $INSTALL_DIR/cloudflared.deb -sSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+  curl -o $INSTALL_DIR/cloudflared.deb -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb || return
   sudo dpkg -i $INSTALL_DIR/cloudflared.deb
 }
 

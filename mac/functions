@@ -64,7 +64,7 @@ install_mermaid_ascii() {
   LOCAL_BIN=/usr/local/bin
   _VERSION=$(jq -r '."AlexanderGrooff/mermaid-ascii"' $HOME/git/installation/versions_on_github.json)
 
-  curl -o $INSTALL_DIR/mermaid-ascii.tar.gz -sSL https://github.com/AlexanderGrooff/mermaid-ascii/releases/download/${_VERSION}/mermaid-ascii_Darwin_arm64.tar.gz
+  curl -o $INSTALL_DIR/mermaid-ascii.tar.gz -fsSL https://github.com/AlexanderGrooff/mermaid-ascii/releases/download/${_VERSION}/mermaid-ascii_Darwin_arm64.tar.gz || return
   tar xzf $INSTALL_DIR/mermaid-ascii.tar.gz -C $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/mermaid-ascii $LOCAL_BIN/
 }

@@ -15,7 +15,6 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	bison \
 	build-essential \
 	calcurse \
-	cgroupfs-mount \
 	cmake \
 	containerd.io \
 	dkms \
@@ -83,7 +82,6 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	postgresql-client-common \
 	powershell \
 	printer-driver-cups-pdf \
-	protonvpn \
 	rclone \
 	sane \
 	sane-utils \

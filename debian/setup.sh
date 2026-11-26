@@ -43,7 +43,8 @@ echo "deb [signed-by=/usr/share/keyrings/kubernetes-apt-keyring.gpg] https://pkg
 # curl -sS https://download.spotify.com/debian/pubkey.gpg | sudo apt-key add -
 
 # Microsoft azure-cli, dotnet core, vscode, mssql-tools
-echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/azure-cli/ ${DISTRIBUTION_RELEASE} main" | sudo tee $SOURCE_LIST_DIR/azure-cli.list
+# azure-cli has no trixie repository (404 breaks apt update); it is installed via requirements.txt
+# echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/azure-cli/ ${DISTRIBUTION_RELEASE} main" | sudo tee $SOURCE_LIST_DIR/azure-cli.list
 echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/vscode stable main" | sudo tee $SOURCE_LIST_DIR/vscode.list
 curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | sudo tee /usr/share/keyrings/microsoft.gpg > /dev/null
 # Microsoft GPG keys package
@@ -81,6 +82,13 @@ fi
 sudo apt update
 sudo apt -y upgrade
 
+# packages first: pyenv needs git and the build dependencies to compile python
+curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/basic_packages.sh | bash
+if [ "$IS_CROSTINI" != "true" ]; then
+	curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/ui_packages.sh | bash
+	curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/desktop_packages.sh | bash
+fi
+
 # install pyenv for managing python installations
 curl https://pyenv.run | bash
 export PYENV_ROOT=$HOME/.pyenv
@@ -101,12 +109,6 @@ export PATH=$N_PREFIX/bin:$PATH
 n install lts
 mkdir -p $HOME/.npm-global
 npm config set prefix $HOME/.npm-global
-
-curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/basic_packages.sh | bash
-if [ "$IS_CROSTINI" != "true" ]; then
-	curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/ui_packages.sh | bash
-	curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/desktop_packages.sh | bash
-fi
 
 if [ "$IS_CROSTINI" != "true" ]; then
 	sudo snap install barrier
