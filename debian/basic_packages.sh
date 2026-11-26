@@ -4,7 +4,7 @@
 DISTRIBUTION=$(. /etc/os-release; echo $ID)
 
 sudo apt install -y kdiff3
-sudo apt install -y odbcinst1debian2
+sudo apt install -y libodbcinst2
 
 sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	age \
@@ -45,19 +45,17 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	libapparmor-dev \
 	libc6-dev \
 	libcurl4-openssl-dev \
-	libdbusmenu-gtk4 \
+	libdbusmenu-gtk3-4 \
 	liberror-perl \
 	libexpat1-dev \
 	libffi-dev \
 	libgdbm-dev \
 	libltdl-dev \
-	libncurses5-dev \
-	libncursesw5-dev \
+	libncurses-dev \
 	libnss3-dev \
 	libpq-dev \
 	libreadline-dev \
 	libreswan \
-	libsane-extras \
 	libseccomp-dev \
 	libsqlite3-dev \
 	libssl-dev \
@@ -106,7 +104,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	wget \
 	xclip \
 	xdotool \
-	yarn=1.17.3-1 \
+	yarn \
 	zip \
 	zlib1g-dev
 

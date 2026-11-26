@@ -138,6 +138,7 @@ sudo apt --fix-broken install -y
 cd $HOME/git/dotfiles
 make bin
 make dotfiles
+mkdir -p $HOME/.ssh
 cp ./ssh/config $HOME/.ssh/
 cd $HOME
 

@@ -5,7 +5,7 @@ sudo ACCEPT_EULA=Y apt install -y \
 		code \
 		darktable \
 		feh \
-		freerdp2-x11 \
+		freerdp3-x11 \
 		google-chrome-stable \
 		i3 \
 		i3blocks \
@@ -14,7 +14,7 @@ sudo ACCEPT_EULA=Y apt install -y \
 		network-manager-pptp-gnome \
 		pavucontrol \
 		rofi \
-		rxvt-unicode-256color \
+		rxvt-unicode \
 		scrot \
 		suckless-tools \
 		torbrowser-launcher \

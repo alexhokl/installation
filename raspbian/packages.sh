@@ -28,14 +28,13 @@ sudo ACCEPT_EULA=Y apt install -y \
 	libapparmor-dev \
 	libc6-dev \
 	libcurl4-openssl-dev \
-	libdbusmenu-gtk4 \
+	libdbusmenu-gtk3-4 \
 	liberror-perl \
 	libexpat1-dev \
 	libffi-dev \
 	libgdbm-dev \
 	libltdl-dev \
-	libncurses5-dev \
-	libncursesw5-dev \
+	libncurses-dev \
 	libnss3-dev \
 	libpq-dev \
 	libreadline-dev \

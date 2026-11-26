@@ -9,7 +9,7 @@ sudo ACCEPT_EULA=Y apt install -y \
 		bridge-utils \
 		openvpn \
 		pptp-linux \
-		qemu-kvm \
+		qemu-system-x86 \
 		virt-manager \
 		xl2tpd
 
