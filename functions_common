@@ -121,6 +121,7 @@ install_reddit_tui() {
   cd $_REPO_DIR
 
   go build -o reddittui main.go
+  mkdir -p $HOME/git/bin
   mv -f reddittui $HOME/git/bin/
 
   popd

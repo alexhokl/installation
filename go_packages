@@ -15,8 +15,8 @@ github.com/charmbracelet/wishlist/cmd/wishlist@latest
 github.com/cloudentity/oauth2c@latest
 github.com/davecheney/httpstat@master
 github.com/dolmen-go/kittyimg/cmd/icat@latest
-github.com/errata-ai/vale@latest
-github.com/fairwindsops/nova@latest
+github.com/errata-ai/vale/v3/cmd/vale@latest
+github.com/fairwindsops/nova@master
 github.com/gcla/termshark/v2/cmd/termshark@master
 github.com/go-delve/delve/cmd/dlv@master
 github.com/go-swagger/go-swagger/cmd/swagger@master
@@ -31,7 +31,6 @@ github.com/jobodd/rgst/cmd/rgst@latest
 github.com/jstemmer/gotags@master
 github.com/kardianos/govendor@master
 github.com/kubernetes-sigs/ingress2gateway@v0.3.0
-github.com/maaslalani/slides@latest
 github.com/maaslalani/slides@latest
 github.com/mat2cc/redis_tui@latest
 github.com/mdempsky/gocode@master
@@ -52,7 +51,7 @@ github.com/swaggo/swag/cmd/swag@latest
 github.com/yannh/kubeconform/cmd/kubeconform@latest
 github.com/yassinebenaid/bunster/cmd/bunster@latest
 github.com/yznts/dsh/cmd/...@latest
-github.com/zricethezav/gitleaks@master
+github.com/zricethezav/gitleaks/v8@latest
 gitlab.com/zephyrtronium/gotools@latest
 go.k6.io/k6@latest
 golang.org/x/perf/cmd/benchstat@latest
