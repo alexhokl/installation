@@ -11,8 +11,8 @@ curl -o $HOME/.config/i3/config -sSL https://raw.githubusercontent.com/alexhokl/
 curl -o $HOME/.i3blocks.conf https://raw.githubusercontent.com/alexhokl/dotfiles/master/.i3blocks.conf
 
 # install python
-pyenv install 3.10.0
-pyenv global 3.10.0
+pyenv install 3.11
+pyenv global 3.11
 # pyenv shims are not on PATH in a non-interactive shell
 eval "$(pyenv init -)"
 
@@ -22,7 +22,7 @@ curl -L https://bit.ly/n-install | bash -s -- -y
 export PATH=$N_PREFIX/bin:$PATH
 
 #install nodejs
-n install 20
+n install lts
 mkdir -p $HOME/.npm-global
 npm config set prefix $HOME/.npm-global
 

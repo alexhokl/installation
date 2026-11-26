@@ -40,9 +40,10 @@ install_all() {
   install_mermaid_ascii
 }
 
-install_azure_data_studio_extensions() {
-  cat $HOME/git/installation/azuredatastudio.extensions | xargs -n 1 /usr/bin/azuredatastudio --force --install-extension
-}
+# Azure Data Studio was retired in Feb 2026
+# install_azure_data_studio_extensions() {
+#   cat $HOME/git/installation/azuredatastudio.extensions | xargs -n 1 /usr/bin/azuredatastudio --force --install-extension
+# }
 
 install_have() {
   LOCAL_BIN=/usr/local/bin
