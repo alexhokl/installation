@@ -41,9 +41,10 @@ install_all() {
   install_mermaid_ascii
 }
 
-install_azure_data_studio_extensions() {
-  cat $HOME/git/installation/azuredatastudio.extensions | xargs -n 1 /usr/bin/azuredatastudio --force --install-extension
-}
+# Azure Data Studio was retired in Feb 2026
+# install_azure_data_studio_extensions() {
+#   cat $HOME/git/installation/azuredatastudio.extensions | xargs -n 1 /usr/bin/azuredatastudio --force --install-extension
+# }
 
 install_opam_packages() {
   opam update
@@ -69,7 +70,7 @@ install_mermaid_ascii() {
 }
 
 install_gems() {
-  cat $HOME/git/installation/gem-list | xargs -n 1 brew-gem install
+  cat $HOME/git/installation/gem-list | xargs -n 1 gem install
 }
 
 install_krew() {
@@ -217,7 +218,9 @@ setup_preferences() {
   # Menu bar: show Bluetooth and Sound/Volume icons via Control Center.
   # These keys are used on macOS Monterey and later (Ventura+).
   defaults write com.apple.controlcenter "NSStatusItem Visible Bluetooth" -bool true
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC Bluetooth" -bool true
   defaults write com.apple.controlcenter "NSStatusItem Visible Sound" -bool true
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC Sound" -bool true
 
   # Restart the Dock to apply dock and hot-corner changes immediately.
   killall Dock
@@ -226,23 +229,22 @@ setup_preferences() {
 setup_menu_bar_show_items() {
   # Shows Bluetooth, Battery (with percentage), and VPN in the menu bar.
   #
-  # Bluetooth and Battery use the Control Center NSStatusItem visibility keys
-  # (macOS Ventura+). "NSStatusItem Visible <Module>" = true makes the item
-  # appear directly in the menu bar rather than only inside Control Center.
-  # ShowBatteryPercentage adds the numeric percentage next to the battery icon.
+  # Bluetooth and Battery use the Control Center NSStatusItem visibility keys.
+  # Older macOS reads "NSStatusItem Visible <Module>"; newer macOS (Tahoe)
+  # reads "NSStatusItem VisibleCC <Module>", so both are written.
   #
-  # VPN is a legacy Menu Extra and is registered via the menuExtras array in
-  # com.apple.systemuiserver. The entry is added with -array-add to avoid
-  # clobbering any existing entries.
+  # The battery percentage and VPN are per-host Control Center settings
+  # (defaults -currentHost). VPN = 18 shows the item in the menu bar.
   #
-  # killall SystemUIServer restarts the menu bar host process so all changes
-  # take effect immediately without a logout.
+  # killall ControlCenter restarts the process that owns these menu bar items
+  # so all changes take effect immediately without a logout.
   defaults write com.apple.controlcenter "NSStatusItem Visible Bluetooth" -bool true
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC Bluetooth" -bool true
   defaults write com.apple.controlcenter "NSStatusItem Visible Battery" -bool true
-  defaults write com.apple.controlcenter ShowBatteryPercentage -bool true
-  defaults write com.apple.systemuiserver menuExtras -array-add \
-    "/System/Library/CoreServices/Menu Extras/VPN.menu"
-  killall SystemUIServer
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC Battery" -bool true
+  defaults -currentHost write com.apple.controlcenter BatteryShowPercentage -bool true
+  defaults -currentHost write com.apple.controlcenter VPN -int 18
+  killall ControlCenter
 }
 
 setup_menu_bar_hide_items() {
@@ -253,13 +255,13 @@ setup_menu_bar_hide_items() {
   # identifiers (Timer, NowPlaying, ScreenMirroring, FocusModes) match the
   # internal class names used by ControlCenter.app (macOS Ventura+).
   #
-  # killall SystemUIServer restarts the menu bar host process so all changes
-  # take effect immediately without a logout.
+  # killall ControlCenter restarts the process that owns these menu bar items
+  # so all changes take effect immediately without a logout.
   defaults write com.apple.controlcenter "NSStatusItem Visible Timer" -bool false
   defaults write com.apple.controlcenter "NSStatusItem Visible NowPlaying" -bool false
   defaults write com.apple.controlcenter "NSStatusItem Visible ScreenMirroring" -bool false
   defaults write com.apple.controlcenter "NSStatusItem Visible FocusModes" -bool false
-  killall SystemUIServer
+  killall ControlCenter
 }
 
 set_display_more_space() {
