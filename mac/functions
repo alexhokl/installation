@@ -250,7 +250,8 @@ setup_menu_bar_show_items() {
 setup_menu_bar_hide_items() {
   # Hides Timer, Now Playing, Screen Mirroring, and Focus from the menu bar.
   #
-  # Setting "NSStatusItem Visible <Module>" = false removes the item from the
+  # Setting "NSStatusItem Visible <Module>" (older macOS) and
+  # "NSStatusItem VisibleCC <Module>" (Tahoe) = false removes the item from the
   # menu bar while keeping it available inside Control Center. The module name
   # identifiers (Timer, NowPlaying, ScreenMirroring, FocusModes) match the
   # internal class names used by ControlCenter.app (macOS Ventura+).
@@ -258,9 +259,13 @@ setup_menu_bar_hide_items() {
   # killall ControlCenter restarts the process that owns these menu bar items
   # so all changes take effect immediately without a logout.
   defaults write com.apple.controlcenter "NSStatusItem Visible Timer" -bool false
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC Timer" -bool false
   defaults write com.apple.controlcenter "NSStatusItem Visible NowPlaying" -bool false
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC NowPlaying" -bool false
   defaults write com.apple.controlcenter "NSStatusItem Visible ScreenMirroring" -bool false
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC ScreenMirroring" -bool false
   defaults write com.apple.controlcenter "NSStatusItem Visible FocusModes" -bool false
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC FocusModes" -bool false
   killall ControlCenter
 }
 
