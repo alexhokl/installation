@@ -15,7 +15,7 @@ sudo ACCEPT_EULA=Y apt install -y \
 	docker-ce \
 	docker-ce-cli \
 	exfat-fuse \
-	exfat-utils \
+	exfatprogs \
 	ffmpeg \
 	ftp \
 	g++ \
