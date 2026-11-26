@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# run via curl | bash from setup.sh, so variables from setup.sh are not inherited
+DISTRIBUTION=$(. /etc/os-release; echo $ID)
+
 sudo apt install -y kdiff3
 sudo apt install -y odbcinst1debian2
 
@@ -19,11 +22,10 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	dnsutils \
 	docker-ce \
 	docker-ce-cli \
-	dotnet-sdk-6.0 \
 	dotnet-sdk-8.0 \
 	duf \
 	exfat-fuse \
-	exfat-utils \
+	exfatprogs \
 	ffmpeg \
 	ftp \
 	g++ \
@@ -32,13 +34,12 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	git \
 	gnupg-agent \
 	gnupg2 \
-	google-cloud-sdk \
-	google-cloud-sdk-kpt \
+	google-cloud-cli \
 	helm \
 	hopenpgp-tools \
 	indent \
 	jq \
-	kafkacat \
+	kcat \
 	kubectl \
 	lib32stdc++6 \
 	libapparmor-dev \
@@ -72,6 +73,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	lynx \
 	make \
 	myrepos \
+	neovim \
 	net-tools \
 	network-manager \
 	network-manager-l2tp \

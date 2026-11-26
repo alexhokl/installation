@@ -11,8 +11,10 @@ update_all() {
   install_gh_extensions
   install_npx_skills
   npx skills update -g
-  install_azure_data_studio
-  install_gactions
+  # Azure Data Studio was retired in Feb 2026
+  # install_azure_data_studio
+  # Conversational Actions (gactions) was shut down in 2023
+  # install_gactions
   update_python_packages
   update_npm_packages
   install_gems
@@ -26,8 +28,10 @@ update_all() {
 }
 
 install_all() {
-  install_slack
-  install_azure_data_studio
+  # Slack 4.2.0 .deb is no longer published; install via snap or the current .deb instead
+  # install_slack
+  # Azure Data Studio was retired in Feb 2026
+  # install_azure_data_studio
   install_flutter
   install_android_studio
   install_icdiff
@@ -52,7 +56,8 @@ install_all() {
   install_cargo_packages
   install_another_redis_desktop_manager
   install_cloudflared
-  install_gactions
+  # Conversational Actions (gactions) was shut down in 2023
+  # install_gactions
   install_gcpdiag
   install_slack_cli
   install_reddit_tui
@@ -107,10 +112,7 @@ install_android_studio() {
     sudo rm -rf $INSTALL_PATH
   fi
   sudo tar xvzf $INSTALL_DIR/android-studio.tar.gz -C /opt
-  if [ -L "$INSTALL_PATH/bin/studio.sh" ]; then
-    sudo unlink $INSTALL_PATH/bin/studio.sh
-  fi
-  sudo ln -s $INSTALL_PATH/bin/studio.sh $LOCAL_BIN/studio.sh
+  sudo ln -sf $INSTALL_PATH/bin/studio.sh $LOCAL_BIN/studio.sh
 }
 
 install_slack() {
@@ -271,6 +273,8 @@ install_git_sizer() {
 install_cargo() {
   LOCAL_BIN=/usr/local/bin
   curl https://sh.rustup.rs -sSf | sh
+  # rustup is not on PATH until the shell profile is reloaded
+  source $HOME/.cargo/env
   rustup component add rust-src
   sudo curl -o ${LOCAL_BIN}/rust-analyzer -sSL https://github.com/rust-analyzer/rust-analyzer/releases/latest/download/rust-analyzer-linux
   sudo chmod +x ${LOCAL_BIN}/rust-analyzer
@@ -297,7 +301,7 @@ install_another_redis_desktop_manager() {
   INSTALL_DIR=$(mktemp -d)
   _VERSION=$(jq -r '."qishibo/AnotherRedisDesktopManager"' $HOME/git/installation/versions_on_github.json)
 
-  curl -o $INSTALL_DIR/another-redis-desktop-manager -sSL https://github.com/qishibo/AnotherRedisDesktopManager/releases/download/v${_VERSION}/Another-Redis-Desktop-Manager.${_VERSION}.AppImage
+  curl -o $INSTALL_DIR/another-redis-desktop-manager -fsSL https://github.com/qishibo/AnotherRedisDesktopManager/releases/download/v${_VERSION}/Another-Redis-Desktop-Manager-linux-${_VERSION}-x86_64.AppImage || return
   chmod u+x $INSTALL_DIR/another-redis-desktop-manager
   sudo /bin/mv -f $INSTALL_DIR/another-redis-desktop-manager /usr/bin/
 }

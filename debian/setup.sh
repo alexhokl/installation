@@ -7,21 +7,25 @@ SOURCE_LIST_DIR=/etc/apt/sources.list.d
 DISTRIBUTION=$(. /etc/os-release; echo $ID)
 DISTRIBUTION_RELEASE=$(lsb_release -cs)
 DISTRIBUTION_RELEASE_NO=$(. /etc/os-release; echo $VERSION_ID)
-HARDWARE_TYPE=$(uname -i)  # unknown for crostini or virtual machine
+# crostini has no desktop; uname -i returns "unknown" on Debian even on bare metal
+IS_CROSTINI=false
+if [ -f /dev/.cros_milestone ]; then
+  IS_CROSTINI=true
+fi
 INSTALL_DIR=$(mktemp -d)
 _ARCH=$(dpkg --print-architecture)
 
 # chrome
-curl -sS https://dl.google.com/linux/linux_signing_key.pub | sudo apt-key --keyring /usr/share/keyrings/chrome.google.gpg add -
+curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor | sudo tee /usr/share/keyrings/chrome.google.gpg > /dev/null
 echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/chrome.google.gpg] https://dl.google.com/linux/chrome/deb/ stable main" | sudo tee $SOURCE_LIST_DIR/google-chrome.list
 
 # gcloud
 echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee $SOURCE_LIST_DIR/google-cloud-sdk.list
-curl -sS https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key --keyring /usr/share/keyrings/cloud.google.gpg add -
+curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor | sudo tee /usr/share/keyrings/cloud.google.gpg > /dev/null
 
 # docker
-echo "deb [arch=$_ARCH] https://download.docker.com/linux/${DISTRIBUTION} ${DISTRIBUTION_RELEASE} stable" | sudo tee $SOURCE_LIST_DIR/docker.list
-curl -fsSL https://download.docker.com/linux/${DISTRIBUTION}/gpg | sudo apt-key add -
+echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/docker.gpg] https://download.docker.com/linux/${DISTRIBUTION} ${DISTRIBUTION_RELEASE} stable" | sudo tee $SOURCE_LIST_DIR/docker.list
+curl -fsSL https://download.docker.com/linux/${DISTRIBUTION}/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/docker.gpg > /dev/null
 
 # kubectl
 # apt.kubernetes.io has been shut down; pkgs.k8s.io is versioned per minor release
@@ -39,9 +43,9 @@ echo "deb [signed-by=/usr/share/keyrings/kubernetes-apt-keyring.gpg] https://pkg
 # curl -sS https://download.spotify.com/debian/pubkey.gpg | sudo apt-key add -
 
 # Microsoft azure-cli, dotnet core, vscode, mssql-tools
-echo "deb [arch=$_ARCH] https://packages.microsoft.com/repos/azure-cli/ ${DISTRIBUTION_RELEASE} main" | sudo tee $SOURCE_LIST_DIR/azure-cli.list
-echo "deb [arch=$_ARCH] https://packages.microsoft.com/repos/vscode stable main" | sudo tee $SOURCE_LIST_DIR/vscode.list
-curl -sS https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/azure-cli/ ${DISTRIBUTION_RELEASE} main" | sudo tee $SOURCE_LIST_DIR/azure-cli.list
+echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/vscode stable main" | sudo tee $SOURCE_LIST_DIR/vscode.list
+curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | sudo tee /usr/share/keyrings/microsoft.gpg > /dev/null
 # Microsoft GPG keys package
 curl -sSL https://packages.microsoft.com/config/${DISTRIBUTION}/${DISTRIBUTION_RELEASE_NO}/packages-microsoft-prod.deb -o $INSTALL_DIR/packages-microsoft-prod.deb
 sudo dpkg -i $INSTALL_DIR/packages-microsoft-prod.deb
@@ -55,16 +59,17 @@ echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/signal-desktop-keyring.gpg]
 curl -sS https://updates.signal.org/desktop/apt/keys.asc | gpg --dearmor | sudo tee /usr/share/keyrings/signal-desktop-keyring.gpg > /dev/null
 
 # tailscale
-curl -fsSL https://pkgs.tailscale.com/stable/${DISTRIBUTION}/${DISTRIBUTION_RELEASE}.gpg | sudo apt-key add -
-curl -fsSL https://pkgs.tailscale.com/stable/${DISTRIBUTION}/${DISTRIBUTION_RELEASE}.list | sudo tee $SOURCE_LIST_DIR/tailscale.list
+curl -fsSL https://pkgs.tailscale.com/stable/${DISTRIBUTION}/${DISTRIBUTION_RELEASE}.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg > /dev/null
+curl -fsSL https://pkgs.tailscale.com/stable/${DISTRIBUTION}/${DISTRIBUTION_RELEASE}.tailscale-keyring.list | sudo tee $SOURCE_LIST_DIR/tailscale.list
 
 # protonvpn
 curl -sSL https://protonvpn.com/download/protonvpn-stable-release_1.0.1-1_all.deb -o $INSTALL_DIR/protonvpn-repo.deb
 sudo dpkg -i $INSTALL_DIR/protonvpn-repo.deb
 
 # helm
-curl -sSL https://baltocdn.com/helm/signing.asc | sudo apt-key add -
-echo "deb https://baltocdn.com/helm/stable/debian/ all main" | sudo tee $SOURCE_LIST_DIR/helm-stable-debian.list
+# baltocdn.com no longer serves the helm repository
+curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey | gpg --dearmor | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
+echo "deb [signed-by=/usr/share/keyrings/helm.gpg] https://packages.buildkite.com/helm-linux/helm-debian/any/ any main" | sudo tee $SOURCE_LIST_DIR/helm-stable-debian.list
 
 echo "wireshark-common wireshark-common/install-setuid boolean true" | sudo debconf-set-selections
 
@@ -74,26 +79,32 @@ sudo apt -y upgrade
 
 # install pyenv for managing python installations
 curl https://pyenv.run | bash
+export PYENV_ROOT=$HOME/.pyenv
+export PATH=$PYENV_ROOT/bin:$PATH
+eval "$(pyenv init -)"
 
 # install python
 pyenv install 3.10
 pyenv global 3.10
 
 # install n for nodejs
-curl -L https://bit.ly/n-install | bash
+# installs into $HOME/n (no sudo needed)
+export N_PREFIX=$HOME/n
+curl -L https://bit.ly/n-install | bash -s -- -y
+export PATH=$N_PREFIX/bin:$PATH
 
 # install nodejs
-sudo n install 20
+n install 20
 mkdir -p $HOME/.npm-global
 npm config set prefix $HOME/.npm-global
 
 curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/basic_packages.sh | bash
-if [ "unknown" != "$HARDWARE_TYPE" ]; then
+if [ "$IS_CROSTINI" != "true" ]; then
 	curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/ui_packages.sh | bash
 	curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/desktop_packages.sh | bash
 fi
 
-if [ "unknown" != "$HARDWARE_TYPE" ]; then
+if [ "$IS_CROSTINI" != "true" ]; then
 	sudo snap install barrier
 	sudo snap install helm --classic
 	sudo snap install kontena-lens --classic
@@ -102,7 +113,7 @@ fi
 mkdir -p $HOME/git
 cd $HOME/git
 curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/repo_list | xargs -n 1 git clone
-if [ "unknown" != "$HARDWARE_TYPE" ]; then
+if [ "$IS_CROSTINI" != "true" ]; then
 	git clone https://github.com/vivien/i3blocks-contrib $HOME/.config/i3blocks
 fi
 cd $HOME
