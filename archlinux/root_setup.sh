@@ -1,5 +1,8 @@
-sed -i -e 's/# %wheel ALL=(ALL) ALL/%wheel ALL=(ALL) ALL/g' /etc/sudoers
-sed -i -e 's/#\en_GB\.UTF\-8/en_GB\.UTF\-8/g' /etc/locale.gen
+#!/bin/bash
+
+# sudoers ships with either (ALL) or (ALL:ALL) depending on the sudo version
+sed -i -E 's/^# (%wheel ALL=\(ALL(:ALL)?\) ALL)/\1/' /etc/sudoers
+sed -i -e 's/^#en_GB\.UTF-8/en_GB.UTF-8/' /etc/locale.gen
 ln -sf /usr/share/zoneinfo/Asia/Hong_Kong /etc/localtime
 locale-gen
 echo LANG=en_GB.UTF-8 > /etc/locale.conf

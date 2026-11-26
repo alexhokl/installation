@@ -64,6 +64,7 @@ lynx
 make
 myrepos
 ncurses
+neovim
 net-tools
 networkmanager
 networkmanager-l2tp

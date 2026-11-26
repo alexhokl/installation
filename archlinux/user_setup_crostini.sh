@@ -8,17 +8,26 @@ curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/archlin
 # install python
 pyenv install 3.10.0
 pyenv global 3.10.0
+# pyenv shims are not on PATH in a non-interactive shell
+eval "$(pyenv init -)"
 
-# install n for node
-curl -L https://bit.ly/n-install | bash
+# install n for node into $HOME/n (no sudo needed)
+export N_PREFIX=$HOME/n
+curl -L https://bit.ly/n-install | bash -s -- -y
+export PATH=$N_PREFIX/bin:$PATH
 
 #install nodejs
-sudo n install 20
+n install 20
 mkdir -p $HOME/.npm-global
 npm config set prefix $HOME/.npm-global
 
 curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/archlinux/ui_packages \
   | xargs -n 1 sudo pacman -S --noconfirm
+mkdir -p $HOME/git
+git clone https://aur.archlinux.org/yay.git $HOME/git/yay
+cd $HOME/git/yay
+makepkg -si --noconfirm
+cd $HOME
 curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/archlinux/aur_packages \
 	| xargs -n 1 yay -S --noconfirm --answerclean A --answerdiff N
 
@@ -52,6 +61,7 @@ curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/npm-lis
 sudo pacman -R --noconfirm vim
 sudo ln -s /usr/bin/nvim /usr/bin/vim
 source $HOME/git/installation/archlinux/functions
+install_all
 
 cd $HOME/git/dotfiles
 make bin

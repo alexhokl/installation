@@ -60,7 +60,7 @@ install_another_redis_desktop_manager() {
   INSTALL_DIR=$(mktemp -d)
   _VERSION=$(jq -r '."qishibo/AnotherRedisDesktopManager"' $HOME/git/installation/versions_on_github.json)
 
-  curl -o $INSTALL_DIR/another-redis-desktop-manager -sSL https://github.com/qishibo/AnotherRedisDesktopManager/releases/download/v${_VERSION}/Another-Redis-Desktop-Manager.${_VERSION}.AppImage
+  curl -o $INSTALL_DIR/another-redis-desktop-manager -fsSL https://github.com/qishibo/AnotherRedisDesktopManager/releases/download/v${_VERSION}/Another-Redis-Desktop-Manager-linux-${_VERSION}-x86_64.AppImage || return
   chmod u+x $INSTALL_DIR/another-redis-desktop-manager
   sudo /bin/mv -f $INSTALL_DIR/another-redis-desktop-manager /usr/bin/
 }
