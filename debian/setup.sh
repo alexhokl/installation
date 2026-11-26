@@ -73,8 +73,12 @@ echo "deb [signed-by=/usr/share/keyrings/helm.gpg] https://packages.buildkite.co
 
 echo "wireshark-common wireshark-common/install-setuid boolean true" | sudo debconf-set-selections
 
+# universe is an Ubuntu-only component
+if [ "$DISTRIBUTION" = "ubuntu" ]; then
+  sudo add-apt-repository -y universe
+fi
+
 sudo apt update
-sudo add-apt-repository universe
 sudo apt -y upgrade
 
 # install pyenv for managing python installations
@@ -84,8 +88,8 @@ export PATH=$PYENV_ROOT/bin:$PATH
 eval "$(pyenv init -)"
 
 # install python
-pyenv install 3.10
-pyenv global 3.10
+pyenv install 3.11
+pyenv global 3.11
 
 # install n for nodejs
 # installs into $HOME/n (no sudo needed)
@@ -94,7 +98,7 @@ curl -L https://bit.ly/n-install | bash -s -- -y
 export PATH=$N_PREFIX/bin:$PATH
 
 # install nodejs
-n install 20
+n install lts
 mkdir -p $HOME/.npm-global
 npm config set prefix $HOME/.npm-global
 

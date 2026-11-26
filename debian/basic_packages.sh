@@ -22,7 +22,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	dnsutils \
 	docker-ce \
 	docker-ce-cli \
-	dotnet-sdk-8.0 \
+	dotnet-sdk-10.0 \
 	duf \
 	exfat-fuse \
 	exfatprogs \

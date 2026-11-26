@@ -3,6 +3,7 @@
 source $HOME/git/installation/functions_common
 
 update_all() {
+  install_go
   install_ruby
   install_code_server
   install_git_sizer
@@ -32,6 +33,7 @@ install_all() {
   # install_slack
   # Azure Data Studio was retired in Feb 2026
   # install_azure_data_studio
+  install_go
   install_flutter
   install_android_studio
   install_icdiff
@@ -100,6 +102,32 @@ install_ruby() {
   echo "gem: --no-document" > $HOME/.gemrc
 
   popd
+}
+
+install_go() {
+  # Debian's golang package is too old for many @latest tools in go_packages
+  INSTALL_DIR=$(mktemp -d)
+  _VERSION=$(curl -fsSL "https://go.dev/VERSION?m=text" | head -n 1)
+  if [ -z "$_VERSION" ]; then
+    echo "Unable to determine the latest Go version; skipping Go installation."
+    return
+  fi
+
+  CURRENT_VERSION=
+  if [ -x /usr/local/go/bin/go ]; then
+    CURRENT_VERSION=$(/usr/local/go/bin/go version | awk '{ print $3 }')
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "go ($CURRENT_VERSION) is up-to-date."
+    export PATH=/usr/local/go/bin:$HOME/go/bin:$PATH
+    return
+  fi
+
+  curl -o $INSTALL_DIR/go.tar.gz -fsSL "https://go.dev/dl/${_VERSION}.linux-$(dpkg --print-architecture).tar.gz" || return
+  sudo rm -rf /usr/local/go
+  sudo tar xzf $INSTALL_DIR/go.tar.gz -C /usr/local
+  # go is not on PATH until the shell profile is reloaded
+  export PATH=/usr/local/go/bin:$HOME/go/bin:$PATH
 }
 
 install_android_studio() {
@@ -187,6 +215,7 @@ install_gh() {
     git pull origin trunk
   fi
   make
+  mkdir -p $HOME/git/bin
   /bin/cp -f ./bin/gh $HOME/git/bin/
 
   popd
