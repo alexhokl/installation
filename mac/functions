@@ -54,7 +54,7 @@ install_another_redis_desktop_manager() {
   INSTALL_DIR=$(mktemp -d)
   _VERSION=$(jq -r '."qishibo/AnotherRedisDesktopManager"' $HOME/git/installation/versions_on_github.json)
 
-  curl -o $INSTALL_DIR/another-redis-desktop-manager.dmg -sSL https://github.com/qishibo/AnotherRedisDesktopManager/releases/download/v${_VERSION}/Another-Redis-Desktop-Manager-M1-arm64-${_VERSION}.dmg
+  curl -o $INSTALL_DIR/another-redis-desktop-manager.dmg -fsSL https://github.com/qishibo/AnotherRedisDesktopManager/releases/download/v${_VERSION}/Another-Redis-Desktop-Manager-mac-${_VERSION}-arm64.dmg || return
   open $INSTALL_DIR/another-redis-desktop-manager.dmg
 }
 
@@ -142,7 +142,7 @@ setup_password_on_sleep() {
 }
 
 setup_keyboard() {
-  # Configures input sources: UK English keyboard, Japanese Romaji, and
+  # Configures input sources: U.S. English keyboard, Japanese Romaji, and
   # Traditional Chinese (Cangjie) for HK, then enables dictation with those
   # three locales so the dictation language assets are downloaded.
   #
