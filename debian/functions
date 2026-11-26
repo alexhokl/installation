@@ -295,13 +295,12 @@ install_git_sizer() {
 }
 
 install_cargo() {
-  LOCAL_BIN=/usr/local/bin
   curl https://sh.rustup.rs -sSf | sh
   # rustup is not on PATH until the shell profile is reloaded
   source $HOME/.cargo/env
   rustup component add rust-src
-  sudo curl -o ${LOCAL_BIN}/rust-analyzer -sSL https://github.com/rust-analyzer/rust-analyzer/releases/latest/download/rust-analyzer-linux
-  sudo chmod +x ${LOCAL_BIN}/rust-analyzer
+  # the rust-analyzer-linux release asset no longer exists
+  rustup component add rust-analyzer
 }
 
 install_awscli() {

@@ -55,7 +55,7 @@ choco install git-credential-manager-for-windows
 choco install gpg4win
 choco install microsoft-windows-terminal
 choco install oh-my-posh
-choco install cascadoacode
+choco install cascadiacode
 choco install nodejs
 choco install python3
 choco install sqlcmd
