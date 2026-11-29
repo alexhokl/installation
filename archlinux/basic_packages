@@ -121,6 +121,7 @@ step-cli
 strace
 stylua
 tailscale
+taplo-cli
 terraform
 the_silver_searcher
 tmux

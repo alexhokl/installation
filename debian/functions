@@ -37,6 +37,7 @@ update_all() {
   install_openapi_generator
   install_ruff
   install_stylua
+  install_taplo
 }
 
 install_all() {
@@ -90,6 +91,7 @@ install_all() {
   install_openapi_generator
   install_ruff
   install_stylua
+  install_taplo
 }
 
 install_ruby() {
@@ -612,4 +614,26 @@ install_stylua() {
   unzip -q $INSTALL_DIR/stylua.zip -d $INSTALL_DIR/
   chmod +x $INSTALL_DIR/stylua
   sudo /bin/mv -f $INSTALL_DIR/stylua $LOCAL_BIN/
+}
+
+install_taplo() {
+  CURRENT_VERSION=
+  if [[ -n "$(which taplo)" ]]; then
+    CURRENT_VERSION=$(taplo --version | awk '{ print $2 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."tamasfe/taplo"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "taplo ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # the release asset is a single gzipped binary; Debian has no taplo package
+  curl -o $INSTALL_DIR/taplo.gz -fsSL https://github.com/tamasfe/taplo/releases/download/${_VERSION}/taplo-linux-$(uname -m).gz || return
+  gunzip $INSTALL_DIR/taplo.gz
+  chmod +x $INSTALL_DIR/taplo
+  sudo /bin/mv -f $INSTALL_DIR/taplo $LOCAL_BIN/
 }
