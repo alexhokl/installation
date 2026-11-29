@@ -6,7 +6,23 @@ install_vscode_extensions() {
     return
   fi
   if [ -f $HOME/git/installation/vscode-extensions.txt ]; then
-    cat $HOME/git/installation/vscode-extensions.txt | xargs -n 1 code --force --install-extension
+    # install only the missing extensions (IDs are case-insensitive), in one call
+    _INSTALLED=$(code --list-extensions 2> /dev/null | tr '[:upper:]' '[:lower:]')
+    _MISSING=()
+    while read -r _EXTENSION; do
+      [ -z "$_EXTENSION" ] && continue
+      _ID=$(echo "$_EXTENSION" | tr '[:upper:]' '[:lower:]')
+      if echo "$_INSTALLED" | grep -qxF "$_ID"; then
+        echo "$_EXTENSION is installed."
+      else
+        _MISSING+=(--install-extension "$_EXTENSION")
+      fi
+    done < $HOME/git/installation/vscode-extensions.txt
+    if [ ${#_MISSING[@]} -gt 0 ]; then
+      code "${_MISSING[@]}"
+    fi
+    # VS Code checks the marketplace and updates only the outdated extensions
+    code --update-extensions
   else
     echo "File [vscode-extensions.txt] not found. Skipping VSCode extensions installation."
   fi
