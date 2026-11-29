@@ -203,6 +203,17 @@ the scripts against a real machine.
 
 ---
 
+## Node.js
+
+Node.js versions are managed by `n`, installed into `N_PREFIX=$HOME/n` (no
+sudo); `$HOME/n/bin` is put on `PATH` by `.path` in the dotfiles repository.
+Install or upgrade versions with `n` (`n lts`, `n install 22`). On macOS `n`
+comes from Homebrew (`mac/brew_list`); `npm-list.txt` holds only global npm
+packages, which go to `$HOME/.npm-global`. A Node.js found in `/usr/local` is
+a leftover from running `n` without `N_PREFIX` and is not kept up to date.
+
+---
+
 ## Conventions When Adding New Tools
 
 1. **Pin the version** in `versions_on_github.json` using the
