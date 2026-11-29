@@ -41,6 +41,9 @@ update_all() {
   install_watchman
   install_uv
   $HOME/git/installation/uv_tools_install.sh
+  install_ghostty
+  install_ollama
+  install_zed
 }
 
 install_all() {
@@ -98,6 +101,9 @@ install_all() {
   install_watchman
   install_uv
   $HOME/git/installation/uv_tools_install.sh
+  install_ghostty
+  install_ollama
+  install_zed
 }
 
 install_ruby() {
@@ -684,4 +690,71 @@ install_uv() {
   curl -o $INSTALL_DIR/uv.tar.gz -fsSL https://github.com/astral-sh/uv/releases/download/${_VERSION}/${_NAME}.tar.gz || return
   tar xzf $INSTALL_DIR/uv.tar.gz -C $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/${_NAME}/uv $INSTALL_DIR/${_NAME}/uvx $LOCAL_BIN/
+}
+
+install_ghostty() {
+  CURRENT_VERSION=
+  if [[ -n "$(which ghostty)" ]]; then
+    CURRENT_VERSION=$(ghostty --version | awk 'NR == 1 { print $2 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  # community package that Ghostty's docs link to; tags look like 1.4.0-0-ppa2
+  _VERSION=$(jq -r '."mkasberg/ghostty-ubuntu"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "${_VERSION%%-*}" ]; then
+    echo "ghostty ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # packages are built per release: Debian codename or Ubuntu version number
+  _SUITE=$(. /etc/os-release; if [ "$ID" = "ubuntu" ]; then echo $VERSION_ID; else echo $VERSION_CODENAME; fi)
+  curl -o $INSTALL_DIR/ghostty.deb -fsSL https://github.com/mkasberg/ghostty-ubuntu/releases/download/${_VERSION}/ghostty_${_VERSION/-0-ppa/-0.ppa}_$(dpkg --print-architecture)_${_SUITE}.deb || return
+  sudo apt install -y $INSTALL_DIR/ghostty.deb
+}
+
+install_ollama() {
+  CURRENT_VERSION=
+  if [[ -n "$(which ollama)" ]]; then
+    CURRENT_VERSION=$(ollama --version 2> /dev/null | awk '/version/ { print $4 }')
+  fi
+
+  _VERSION=$(jq -r '."ollama/ollama"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "ollama ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # the official installer also sets up the systemd service and GPU libraries
+  curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=${_VERSION} sh
+}
+
+install_zed() {
+  CURRENT_VERSION=
+  if [[ -n "$(which zed)" ]]; then
+    CURRENT_VERSION=$(zed --version | awk '{ print $2 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  INSTALL_PATH=/opt/zed.app
+  _VERSION=$(jq -r '."zed-industries/zed"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "zed ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # Debian's zed package is an unrelated program
+  curl -o $INSTALL_DIR/zed.tar.gz -fsSL https://github.com/zed-industries/zed/releases/download/v${_VERSION}/zed-linux-$(uname -m).tar.gz || return
+  tar xzf $INSTALL_DIR/zed.tar.gz -C $INSTALL_DIR/
+  if [ -d "$INSTALL_PATH" ]; then
+    sudo rm -rf $INSTALL_PATH
+  fi
+  sudo /bin/mv $INSTALL_DIR/zed.app $INSTALL_PATH
+  sudo ln -sf $INSTALL_PATH/bin/zed $LOCAL_BIN/zed
+  # the launcher entry runs the zed command on PATH and uses the zed icon
+  sudo cp -f $INSTALL_PATH/share/applications/dev.zed.Zed.desktop /usr/share/applications/
+  sudo cp -rf $INSTALL_PATH/share/icons/hicolor/. /usr/share/icons/hicolor/
 }

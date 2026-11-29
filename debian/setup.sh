@@ -67,6 +67,10 @@ curl -fsSL https://pkgs.tailscale.com/stable/${DISTRIBUTION}/${DISTRIBUTION_RELE
 curl -sSL https://protonvpn.com/download/protonvpn-stable-release_1.0.1-1_all.deb -o $INSTALL_DIR/protonvpn-repo.deb
 sudo dpkg -i $INSTALL_DIR/protonvpn-repo.deb
 
+# pgadmin
+curl -fsSL https://www.pgadmin.org/static/packages_pgadmin_org.pub | gpg --dearmor | sudo tee /usr/share/keyrings/packages-pgadmin-org.gpg > /dev/null
+echo "deb [signed-by=/usr/share/keyrings/packages-pgadmin-org.gpg] https://ftp.postgresql.org/pub/pgadmin/pgadmin4/apt/${DISTRIBUTION_RELEASE} pgadmin4 main" | sudo tee $SOURCE_LIST_DIR/pgadmin4.list
+
 # helm
 # baltocdn.com no longer serves the helm repository
 curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey | gpg --dearmor | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
