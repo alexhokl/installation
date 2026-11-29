@@ -12,7 +12,6 @@ donjayamanne.githistory
 eamodio.gitlens
 equimper.react-native-react-redux
 euskadi31.json-pretty-printer
-github.copilot-chat
 golang.go
 googlecloudtools.cloudcode
 hashicorp.terraform
