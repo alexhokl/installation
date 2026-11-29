@@ -1,0 +1,8 @@
+# <distro> <function, script, package or apt:<host>> <reason>
+# distro is debian or ubuntu; matching tests are skipped and matching packages
+# or apt sources are not reported. A platform gap (not a container limit) also
+# goes in the "Platform differences" section of README.md.
+debian torbrowser-launcher in contrib, which the preseed does not enable
+debian proton-vpn-gnome-desktop proton-vpn-daemon's postinst needs systemd, which containers lack (works on a real machine)
+ubuntu proton-vpn-gnome-desktop proton-vpn-daemon's postinst needs systemd, which containers lack (works on a real machine)
+ubuntu pgadmin4-desktop postinst loads an AppArmor profile, which containers cannot (works on a real machine)

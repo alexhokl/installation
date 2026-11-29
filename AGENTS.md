@@ -2,8 +2,9 @@
 
 This repository documents machine installation and configuration for macOS,
 Arch Linux, and Debian/Ubuntu systems. It is primarily composed of Bash shell
-scripts and plain-text package lists. There is no compiled code, no test suite,
-and no build system beyond the single `Makefile` target.
+scripts and plain-text package lists. There is no compiled code and no build
+system beyond the single `Makefile` target. The Debian/Ubuntu setup has
+Docker-based tests (`tests/debian`, run from `Taskfile.yaml`).
 
 ---
 
@@ -13,6 +14,8 @@ and no build system beyond the single `Makefile` target.
 installation/
 ├── README.md                 # Human notes; each platform directory has its own
 ├── Makefile                  # Single target: print-latest-versions
+├── Taskfile.yaml             # Docker-based tests of the Debian/Ubuntu setup
+├── tests/debian/             # Dockerfile, bats tests and known_failures
 ├── functions_common          # Shared Bash functions sourced by all platforms
 ├── versions_on_github.json   # Pinned tool versions (owner/repo: version format)
 ├── print_latest_versions.sh  # Queries GitHub API to refresh versions_on_github.json
@@ -57,6 +60,7 @@ installation/
 │   └── create_vm.sh          # VM creation helper
 ├── debian/                   # Debian/Ubuntu setup scripts
 │   ├── setup.sh              # Full Debian/Ubuntu setup
+│   ├── apt_repositories.sh   # Vendor apt repositories (run by setup.sh)
 │   ├── functions             # Debian-specific Bash functions
 │   ├── basic_packages.sh     # Core apt packages
 │   ├── desktop_packages.sh   # Desktop environment packages
@@ -133,10 +137,46 @@ install_pipx_packages          # install all pipx tools (macOS only)
 update_python_packages         # pip upgrade all packages in requirements.txt
 ```
 
-### No test suite
+### Tests (Debian/Ubuntu)
 
-There are no automated tests in this repository. Validation is done by running
-the scripts against a real machine.
+The Debian/Ubuntu setup is tested in Docker on `debian:trixie` and
+`ubuntu:26.04` (`linux/amd64`) with bats; macOS, Arch Linux, Raspberry Pi OS
+and Windows are validated by running the scripts on a real machine.
+
+```bash
+task test                               # static + packages + functions (no slow tests)
+task test:static                        # bash -n, shellcheck errors, list files, test coverage
+task test:packages                      # apt repositories and the package scripts
+task test:functions                     # each step of install_all
+task test:functions -- install_go       # one or more steps by name
+task test:functions SLOW=true           # include tests tagged slow
+task test:full                          # debian/setup.sh end to end (hours)
+DISTRO=ubuntu task test:static          # one distribution only (debian or ubuntu)
+```
+
+- `tests/debian/Dockerfile` builds a `base` image (`apt_repositories.sh` and
+  `basic_packages.sh` run) and a `runtimes` image (plus `install_python`,
+  `install_node`, `install_go`, `install_cargo`, `install_ruby`), running as
+  the non-root user `tester` with passwordless `sudo`. The repository is
+  copied last, so only changed steps are rebuilt.
+- `debian/setup.sh` uses the files of the checkout it runs from (keep it at
+  `~/git/installation`, which `debian/functions` reads) and downloads them
+  from `master` only when piped through `curl`. `IS_CONTAINER=true` (set
+  automatically when `/.dockerenv` exists) skips snaps, group changes,
+  desktop packages, cloning `repo_list` and dotfiles.
+- `tests/debian/functions.bats` has one test per step of `install_all`, named
+  after the function or script; `static.bats` fails when a step has no test.
+  Pinned tools are checked with `check_pinned` (binary, pinned version, second
+  run prints "is up-to-date"), others with `check_up_to_date` or
+  `check_installed` (`tests/debian/helpers.bash`). Tag a test that takes long
+  with `# bats test_tags=slow`.
+- A step or package that cannot work on one distribution goes in
+  `tests/debian/known_failures` (`<distro> <name> <reason>`; an apt source is
+  `apt:<host>`), and the same reason in the "Platform differences" section of
+  `README.md`.
+- `test:functions DISTRO=ubuntu` needs a native linux/amd64 host (Docker
+  Desktop's x86_64 emulation on Apple Silicon cannot extract tarballs under
+  Ubuntu 26.04's glibc); the static and package tests cover Ubuntu anywhere.
 
 ---
 
@@ -230,7 +270,7 @@ it, taking the first source that works:
   package).
 - **Debian**: Debian stable via `apt` (`basic_packages.sh`, or
   `ui_packages.sh` for GUI apps), then a vendor apt repository added in
-  `debian/setup.sh`, then a pinned GitHub release installed by a function in
+  `debian/apt_repositories.sh`, then a pinned GitHub release installed by a function in
   `debian/functions`.
 
 Done when each platform either installs the tool or has a recorded reason it
@@ -249,4 +289,6 @@ stays on fewer than three platforms.
 4. **Add to the relevant list file** if the tool is managed via a package
    manager (`go_packages`, `cargo_packages`, `npm-list.txt`, etc.) rather than
    a custom download.
-5. **Do not add test scaffolding** — this repo has no test framework.
+5. **Add a test** for each new step of `install_all` in
+   `tests/debian/functions.bats` (see "Tests (Debian/Ubuntu)") and run it
+   with `task test:functions -- <function>`.

@@ -26,9 +26,9 @@ sudo ACCEPT_EULA=Y apt install -y \
 		xcompmgr
 
 sudo apt install -y signal-desktop
-# proton-vpn-gnome-desktop comes from the Proton VPN repository added in setup.sh
+# proton-vpn-gnome-desktop comes from the Proton VPN repository added in apt_repositories.sh
 sudo apt install -y proton-vpn-gnome-desktop
 # torbrowser-launcher is in contrib, which may not be enabled
 sudo apt install -y torbrowser-launcher
-# pgadmin4-desktop comes from the pgAdmin repository added in setup.sh
+# pgadmin4-desktop comes from the pgAdmin repository added in apt_repositories.sh
 sudo apt install -y pgadmin4-desktop

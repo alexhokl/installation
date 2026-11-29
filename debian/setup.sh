@@ -1,139 +1,92 @@
 #!/bin/bash
 
-sudo apt update
-sudo apt install -y lsb-release
+# Run from a checkout (bash ~/git/installation/debian/setup.sh), the scripts
+# and lists of that checkout are used; run via curl | bash, they are
+# downloaded from master. BASH_SOURCE is empty when the script is piped.
+_SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]:-/nonexistent}")" 2> /dev/null && pwd)
+REPO_ROOT=""
+if [ -n "$_SCRIPT_DIR" ] && [ -f "$_SCRIPT_DIR/basic_packages.sh" ]; then
+  REPO_ROOT=$(dirname "$_SCRIPT_DIR")
+fi
+REPO_URL=https://raw.githubusercontent.com/alexhokl/installation/master
 
-SOURCE_LIST_DIR=/etc/apt/sources.list.d
-DISTRIBUTION=$(. /etc/os-release; echo $ID)
-DISTRIBUTION_RELEASE=$(lsb_release -cs)
-DISTRIBUTION_RELEASE_NO=$(. /etc/os-release; echo $VERSION_ID)
+# prints a file of this repository, e.g. repo_file repo_list
+repo_file() {
+  if [ -n "$REPO_ROOT" ]; then
+    cat "$REPO_ROOT/$1"
+  else
+    curl -sS "$REPO_URL/$1"
+  fi
+}
+
+# runs a script of this repository, e.g. run_repo_script debian/basic_packages.sh
+run_repo_script() {
+  repo_file "$1" | bash
+}
+
 # crostini has no desktop; uname -i returns "unknown" on Debian even on bare metal
 IS_CROSTINI=false
 if [ -f /dev/.cros_milestone ]; then
   IS_CROSTINI=true
 fi
-INSTALL_DIR=$(mktemp -d)
-_ARCH=$(dpkg --print-architecture)
-
-# chrome
-curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor | sudo tee /usr/share/keyrings/chrome.google.gpg > /dev/null
-echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/chrome.google.gpg] https://dl.google.com/linux/chrome/deb/ stable main" | sudo tee $SOURCE_LIST_DIR/google-chrome.list
-
-# gcloud
-echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee $SOURCE_LIST_DIR/google-cloud-sdk.list
-curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor | sudo tee /usr/share/keyrings/cloud.google.gpg > /dev/null
-
-# docker
-echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/docker.gpg] https://download.docker.com/linux/${DISTRIBUTION} ${DISTRIBUTION_RELEASE} stable" | sudo tee $SOURCE_LIST_DIR/docker.list
-curl -fsSL https://download.docker.com/linux/${DISTRIBUTION}/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/docker.gpg > /dev/null
-
-# kubectl
-# apt.kubernetes.io has been shut down; pkgs.k8s.io is versioned per minor release
-KUBERNETES_MINOR_VERSION=v1.37
-curl -fsSL https://pkgs.k8s.io/core:/stable:/${KUBERNETES_MINOR_VERSION}/deb/Release.key | gpg --dearmor | sudo tee /usr/share/keyrings/kubernetes-apt-keyring.gpg > /dev/null
-echo "deb [signed-by=/usr/share/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${KUBERNETES_MINOR_VERSION}/deb/ /" | sudo tee $SOURCE_LIST_DIR/kubernetes.list
-
-# yubico
-# echo "deb http://ppa.launchpad.net/yubico/stable/ubuntu wily main" | sudo tee $SOURCE_LIST_DIR/yubico.list
-# echo "deb-src http://ppa.launchpad.net/yubico/stable/ubuntu wily main" | sudo tee -a $SOURCE_LIST_DIR/yubico.list
-# sudo apt-key adv --keyserver hkp://p80.pool.sks-keyservers.net:80 --recv-keys 3653E21064B19D134466702E43D5C49532CBA1A9
-
-# spotify
-# echo "deb http://repository.spotify.com stable non-free" | sudo tee $SOURCE_LIST_DIR/spotify
-# curl -sS https://download.spotify.com/debian/pubkey.gpg | sudo apt-key add -
-
-# Microsoft azure-cli, dotnet core, vscode, mssql-tools
-# azure-cli has no trixie repository (404 breaks apt update); it is installed via requirements.txt
-# echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/azure-cli/ ${DISTRIBUTION_RELEASE} main" | sudo tee $SOURCE_LIST_DIR/azure-cli.list
-echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/vscode stable main" | sudo tee $SOURCE_LIST_DIR/vscode.list
-curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | sudo tee /usr/share/keyrings/microsoft.gpg > /dev/null
-# Microsoft GPG keys package
-curl -sSL https://packages.microsoft.com/config/${DISTRIBUTION}/${DISTRIBUTION_RELEASE_NO}/packages-microsoft-prod.deb -o $INSTALL_DIR/packages-microsoft-prod.deb
-sudo dpkg -i $INSTALL_DIR/packages-microsoft-prod.deb
-
-# signal
-echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/signal-desktop-keyring.gpg] https://updates.signal.org/desktop/apt xenial main" | sudo tee $SOURCE_LIST_DIR/signal.list
-curl -sS https://updates.signal.org/desktop/apt/keys.asc | gpg --dearmor | sudo tee /usr/share/keyrings/signal-desktop-keyring.gpg > /dev/null
-
-# tailscale
-curl -fsSL https://pkgs.tailscale.com/stable/${DISTRIBUTION}/${DISTRIBUTION_RELEASE}.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg > /dev/null
-curl -fsSL https://pkgs.tailscale.com/stable/${DISTRIBUTION}/${DISTRIBUTION_RELEASE}.tailscale-keyring.list | sudo tee $SOURCE_LIST_DIR/tailscale.list
-
-# protonvpn
-curl -sSL https://protonvpn.com/download/protonvpn-stable-release_1.0.1-1_all.deb -o $INSTALL_DIR/protonvpn-repo.deb
-sudo dpkg -i $INSTALL_DIR/protonvpn-repo.deb
-
-# pgadmin
-curl -fsSL https://www.pgadmin.org/static/packages_pgadmin_org.pub | gpg --dearmor | sudo tee /usr/share/keyrings/packages-pgadmin-org.gpg > /dev/null
-echo "deb [signed-by=/usr/share/keyrings/packages-pgadmin-org.gpg] https://ftp.postgresql.org/pub/pgadmin/pgadmin4/apt/${DISTRIBUTION_RELEASE} pgadmin4 main" | sudo tee $SOURCE_LIST_DIR/pgadmin4.list
-
-# hashicorp (terraform)
-curl -fsSL https://apt.releases.hashicorp.com/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/hashicorp-archive-keyring.gpg > /dev/null
-echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com ${DISTRIBUTION_RELEASE} main" | sudo tee $SOURCE_LIST_DIR/hashicorp.list
-
-# helm
-# baltocdn.com no longer serves the helm repository
-curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey | gpg --dearmor | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
-echo "deb [signed-by=/usr/share/keyrings/helm.gpg] https://packages.buildkite.com/helm-linux/helm-debian/any/ any main" | sudo tee $SOURCE_LIST_DIR/helm-stable-debian.list
-
-echo "wireshark-common wireshark-common/install-setuid boolean true" | sudo debconf-set-selections
-
-# universe is an Ubuntu-only component
-if [ "$DISTRIBUTION" = "ubuntu" ]; then
-  sudo add-apt-repository -y universe
+# containers (the tests in tests/debian) have no systemd, desktop or
+# credentials for private repositories
+if [ -z "$IS_CONTAINER" ]; then
+  IS_CONTAINER=false
+  if [ -f /.dockerenv ]; then
+    IS_CONTAINER=true
+  fi
 fi
+
+run_repo_script debian/apt_repositories.sh
 
 sudo apt update
 sudo apt -y upgrade
 
 # packages first: pyenv needs git and the build dependencies to compile python
-curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/basic_packages.sh | bash
-if [ "$IS_CROSTINI" != "true" ]; then
-	curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/ui_packages.sh | bash
-	curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/desktop_packages.sh | bash
+run_repo_script debian/basic_packages.sh
+if [ "$IS_CROSTINI" != "true" ] && [ "$IS_CONTAINER" != "true" ]; then
+  run_repo_script debian/ui_packages.sh
+  run_repo_script debian/desktop_packages.sh
 fi
 
-# install pyenv for managing python installations
-curl https://pyenv.run | bash
-export PYENV_ROOT=$HOME/.pyenv
-export PATH=$PYENV_ROOT/bin:$PATH
-eval "$(pyenv init -)"
+mkdir -p $HOME/git
+pushd $PWD
+cd $HOME/git
+if [ "$IS_CONTAINER" != "true" ]; then
+  repo_file repo_list | xargs -n 1 git clone
+fi
+# debian/functions and the install functions read $HOME/git/installation
+if [ ! -d $HOME/git/installation ]; then
+  git clone https://github.com/alexhokl/installation $HOME/git/installation
+fi
+if [ "$IS_CROSTINI" != "true" ] && [ "$IS_CONTAINER" != "true" ]; then
+  git clone https://github.com/vivien/i3blocks-contrib $HOME/.config/i3blocks
+fi
+popd
 
-# install python
-pyenv install 3.11
-pyenv global 3.11
+if [ -n "$REPO_ROOT" ]; then
+  source "$REPO_ROOT/debian/functions"
+else
+  source $HOME/git/installation/debian/functions
+fi
 
-# install n for nodejs
-# installs into $HOME/n (no sudo needed)
-export N_PREFIX=$HOME/n
-curl -L https://bit.ly/n-install | bash -s -- -y
-export PATH=$N_PREFIX/bin:$PATH
+install_python
+install_node
 
-# install nodejs
-n install lts
-mkdir -p $HOME/.npm-global
-npm config set prefix $HOME/.npm-global
-
-if [ "$IS_CROSTINI" != "true" ]; then
+if [ "$IS_CROSTINI" != "true" ] && [ "$IS_CONTAINER" != "true" ]; then
 	sudo snap install barrier
 	sudo snap install helm --classic
 	sudo snap install kontena-lens --classic
 	sudo snap install slack
 fi
 
-mkdir -p $HOME/git
-cd $HOME/git
-curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/repo_list | xargs -n 1 git clone
-if [ "$IS_CROSTINI" != "true" ]; then
-	git clone https://github.com/vivien/i3blocks-contrib $HOME/.config/i3blocks
+if [ "$IS_CONTAINER" != "true" ]; then
+  sudo usermod -aG docker $USER
+  sudo usermod -a -G wireshark $USER
+  sudo adduser $USER libvirt
 fi
-cd $HOME
 
-sudo usermod -aG docker $USER
-sudo usermod -a -G wireshark $USER
-sudo adduser $USER libvirt
-
-source $HOME/git/installation/debian/functions
 install_all
 
 sudo update-alternatives --install /usr/bin/vi vi "$(which nvim)" 60
@@ -145,12 +98,15 @@ sudo ln -sf /usr/bin/batcat /usr/local/bin/bat
 
 sudo apt --fix-broken install -y
 
-cd $HOME/git/dotfiles
-make bin
-make dotfiles
-mkdir -p $HOME/.ssh
-cp ./ssh/config $HOME/.ssh/
-cd $HOME
+# dotfiles is cloned by repo_list, which is skipped in containers
+if [ "$IS_CONTAINER" != "true" ]; then
+  cd $HOME/git/dotfiles
+  make bin
+  make dotfiles
+  mkdir -p $HOME/.ssh
+  cp ./ssh/config $HOME/.ssh/
+  cd $HOME
+fi
 
 sudo sed -i -e 's/#\ en_GB\.UTF\-8/en_GB\.UTF\-8/g' /etc/locale.gen
 sudo locale-gen

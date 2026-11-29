@@ -62,6 +62,12 @@ curl -sS https://raw.githubusercontent.com/alexhokl/installation/master/debian/s
 shutdown -r now
 ```
 
+Piped through `curl`, `setup.sh` downloads its scripts and lists from
+`master`. To try unpushed changes, run it from a checkout at
+`~/git/installation` instead (`bash ~/git/installation/debian/setup.sh`); it
+then uses the files of that checkout. The Docker-based tests (`task test`,
+see the "Testing" section of the top-level `README.md`) run it this way.
+
 - Ensure `env | grep GDM_LANG` does not return `en_HK.UTF-8` and
     `i3-dmenu-desktop` would not work otherwise
   - to set `GDM_LANG`, open Settings app via `i3-dmenu-desktop` and select

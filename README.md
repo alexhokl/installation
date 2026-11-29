@@ -1,10 +1,32 @@
 This documents the installations of my machines.
 
+## Testing
+
+The Debian/Ubuntu setup is tested in Docker (`debian:trixie` and
+`ubuntu:26.04`, `linux/amd64`) with [bats](https://github.com/bats-core/bats-core),
+run with [Task](https://taskfile.dev) from `Taskfile.yaml`:
+
+- `task test` runs the static checks, the package scripts and each step of
+  `install_all` (without slow ones) on both distributions
+- `task test:functions -- install_go` runs the tests of some steps
+- `task test:functions SLOW=true` includes the slow steps (Android Studio,
+  VS Code extensions, Go and cargo packages)
+- `task test:full` runs `debian/setup.sh` end to end
+- `DISTRO=debian` or `DISTRO=ubuntu` limits a target to one distribution
+
+Steps that cannot work on one distribution are listed with their reason in
+`tests/debian/known_failures`, and below under "Platform differences".
+`test:functions DISTRO=ubuntu` needs a native linux/amd64 host: on Apple
+Silicon, Docker Desktop's x86_64 emulation does not implement a syscall that
+Ubuntu 26.04's glibc uses (`tar` fails with "Function not implemented" when
+pyenv extracts Python; Debian's older glibc works). The static and package
+tests cover Ubuntu on any host.
+
 ## Platform differences
 
 ### Sources
 
-Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `mac/cask_list`, `mac/setup.sh` (incl. `mas`), `mac/functions`; `archlinux/basic_packages`, `aur_packages`, `ui_packages`, `user_setup.sh`, `archlinux/functions`; `debian/basic_packages.sh`, `desktop_packages.sh`, `ui_packages.sh`, `debian/setup.sh`, `debian/functions`. Shared lists and scripts (`go_packages`, `cargo_packages`, `requirements.txt`, `npm-list.txt`, `dotnet_tools`, VS Code extensions, `gem-list`, `gh_extensions`, `uv_tools_install.sh`) are used on all three, so a tool counts as present if any of them provides it (e.g. `git-delta`, `gitleaks`, `task`, `hey`, `wishlist`, `yt-dlp`, `icdiff`, `yq`, `d2`, `qq`, `rbac-lookup`, `ytt`, `yj`, `zns`, `spotify_player` are everywhere). Functions defined but never called (`install_asdf`, `install_yq`, `install_d2`, `install_glow`, `install_redis_cli`, mac `install_krew`) do not count. Build libraries (`lib*-dev`), firmware, GNU replacements on macOS and init/system plumbing are left out.
+Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `mac/cask_list`, `mac/setup.sh` (incl. `mas`), `mac/functions`; `archlinux/basic_packages`, `aur_packages`, `ui_packages`, `user_setup.sh`, `archlinux/functions`; `debian/apt_repositories.sh`, `basic_packages.sh`, `desktop_packages.sh`, `ui_packages.sh`, `debian/setup.sh`, `debian/functions`. Shared lists and scripts (`go_packages`, `cargo_packages`, `requirements.txt`, `npm-list.txt`, `dotnet_tools`, VS Code extensions, `gem-list`, `gh_extensions`, `uv_tools_install.sh`) are used on all three, so a tool counts as present if any of them provides it (e.g. `git-delta`, `gitleaks`, `task`, `hey`, `wishlist`, `yt-dlp`, `icdiff`, `yq`, `d2`, `qq`, `rbac-lookup`, `ytt`, `yj`, `zns`, `spotify_player` are everywhere). Functions defined but never called (`install_asdf`, `install_yq`, `install_d2`, `install_glow`, `install_redis_cli`, mac `install_krew`) do not count. Build libraries (`lib*-dev`), firmware, GNU replacements on macOS and init/system plumbing are left out.
 
 ### macOS only
 
@@ -36,6 +58,7 @@ libreswan/xl2tpd/pptp (L2TP/IPsec/PPTP VPN), byzanz, pavucontrol, rxvt-unicode, 
 ### Notes
 
 - Debian only installs ripgrep when the distro is `debian`, not Ubuntu.
+- `torbrowser-launcher` (`debian/ui_packages.sh`) is in Debian's `contrib` component, which the preseed does not enable, so it is not installed on Debian; Ubuntu has it in `universe`.
 - SQL Server tools: macOS gets msodbcsql18 + go-sqlcmd; Arch gets msodbcsql + mssql-tools + go-sqlcmd; Debian gets msodbcsql18 + mssql-tools18 + go-sqlcmd. The ODBC-based `sqlcmd` and `bcp` from mssql-tools live in `/opt/mssql-tools18/bin`, which is not on `PATH`.
 - Debian installs many tools from pinned GitHub releases in `debian/functions` (versions in `versions_on_github.json`); llama.cpp, opencode, zig and aws-cli follow their newest release instead of a pin.
 - Debian's `bat` command is `batcat`; `debian/setup.sh` links it as `bat`.

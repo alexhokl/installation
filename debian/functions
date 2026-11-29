@@ -131,6 +131,28 @@ install_all() {
   install_zig
 }
 
+# pyenv for managing python installations; called from setup.sh
+install_python() {
+  curl https://pyenv.run | bash
+  export PYENV_ROOT=$HOME/.pyenv
+  export PATH=$PYENV_ROOT/bin:$PATH
+  eval "$(pyenv init -)"
+
+  pyenv install 3.11
+  pyenv global 3.11
+}
+
+# n for nodejs, installed into $HOME/n (no sudo needed); called from setup.sh
+install_node() {
+  export N_PREFIX=$HOME/n
+  curl -L https://bit.ly/n-install | bash -s -- -y
+  export PATH=$N_PREFIX/bin:$PATH
+
+  n install lts
+  mkdir -p $HOME/.npm-global
+  npm config set prefix $HOME/.npm-global
+}
+
 install_ruby() {
   pushd $PWD
   _VERSION=$(jq -r '."ruby/ruby"' $HOME/git/installation/versions_on_github.json)
@@ -349,7 +371,8 @@ install_git_sizer() {
 }
 
 install_cargo() {
-  curl https://sh.rustup.rs -sSf | sh
+  # -y accepts the defaults; without it rustup-init needs a terminal to prompt
+  curl https://sh.rustup.rs -sSf | sh -s -- -y
   # rustup is not on PATH until the shell profile is reloaded
   source $HOME/.cargo/env
   rustup component add rust-src
@@ -669,9 +692,12 @@ install_taplo() {
 }
 
 install_watchman() {
+  # watchman --version prints a build timestamp, not the release tag, so the
+  # installed tag is recorded in a file next to the binary
+  _TAG_FILE=/usr/local/share/watchman-release
   CURRENT_VERSION=
-  if [[ -n "$(which watchman)" ]]; then
-    CURRENT_VERSION=$(watchman --version)
+  if [[ -n "$(which watchman)" ]] && [ -f $_TAG_FILE ]; then
+    CURRENT_VERSION=$(cat $_TAG_FILE)
   fi
 
   INSTALL_DIR=$(mktemp -d)
@@ -685,7 +711,7 @@ install_watchman() {
   # Debian's own watchman package (testing only) is from 2018; apt resolves the
   # dependencies of the official .deb
   curl -o $INSTALL_DIR/watchman.deb -fsSL https://github.com/facebook/watchman/releases/download/v${_VERSION}/watchman_v${_VERSION}_$(dpkg --print-architecture).deb || return
-  sudo apt install -y $INSTALL_DIR/watchman.deb
+  sudo apt install -y $INSTALL_DIR/watchman.deb && echo "$_VERSION" | sudo tee $_TAG_FILE > /dev/null
 }
 
 install_uv() {
@@ -734,7 +760,9 @@ install_ghostty() {
 install_ollama() {
   CURRENT_VERSION=
   if [[ -n "$(which ollama)" ]]; then
-    CURRENT_VERSION=$(ollama --version 2> /dev/null | awk '/version/ { print $4 }')
+    # ollama --version prints its warnings to stdout when the server is not
+    # running ("Warning: client version is <version>")
+    CURRENT_VERSION=$(ollama --version 2> /dev/null | awk '/^Warning: client version/ { print $5 }')
   fi
 
   _VERSION=$(jq -r '."ollama/ollama"' $HOME/git/installation/versions_on_github.json)
@@ -778,6 +806,9 @@ install_zed() {
 }
 
 install_opam_packages() {
+  if [ ! -d $HOME/.opam ]; then
+    opam init -y
+  fi
   opam update
   cat $HOME/git/installation/opam_packages | xargs -n 1 opam install -y
 }

@@ -14,6 +14,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	automake \
 	bash-completion \
 	bat \
+	bind9-dnsutils \
 	bison \
 	build-essential \
 	caddy \
@@ -22,7 +23,6 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	containerd.io \
 	default-jre-headless \
 	dkms \
-	dnsutils \
 	docker-ce \
 	docker-ce-cli \
 	dotnet-sdk-10.0 \
@@ -107,7 +107,6 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	rclone \
 	redis-server \
 	redis-tools \
-	sane \
 	sane-utils \
 	scdaemon \
 	silversearcher-ag \
@@ -131,7 +130,8 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	xdotool \
 	yubikey-manager \
 	zip \
-	zlib1g-dev
+	zlib1g-dev \
+	zstd
 
 if [ "debian" = "${DISTRIBUTION}" ]; then
   sudo apt install -y \

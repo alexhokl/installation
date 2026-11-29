@@ -1,0 +1,76 @@
+version: '3'
+
+# Docker-based tests of the Debian/Ubuntu setup (tests/debian). Every test
+# target runs on debian:trixie and ubuntu:26.04 as linux/amd64; DISTRO=debian
+# or DISTRO=ubuntu limits it to one.
+
+vars:
+  PLATFORM: linux/amd64
+  IMAGE: installation-test
+
+tasks:
+
+  default:
+    desc: List available tasks
+    aliases: [list]
+    cmds:
+      - task --list
+
+  test:
+    desc: Run the static, package and function tests (no slow or full-setup tests)
+    cmds:
+      - task: test:static
+      - task: test:packages
+      - task: test:functions
+
+  test:static:
+    desc: Check syntax, shellcheck errors, list files and test coverage
+    vars:
+      DISTROS: '{{.DISTRO | default "debian ubuntu"}}'
+    cmds:
+      - for: { var: DISTROS }
+        task: bats
+        vars: { DISTRO_NAME: '{{.ITEM}}', TARGET: static, FILE: static.bats }
+
+  test:packages:
+    desc: Check the apt repositories and package scripts
+    vars:
+      DISTROS: '{{.DISTRO | default "debian ubuntu"}}'
+    cmds:
+      - for: { var: DISTROS }
+        task: bats
+        vars: { DISTRO_NAME: '{{.ITEM}}', TARGET: base, FILE: packages.bats }
+
+  test:functions:
+    desc: Run the install_all steps (task test:functions -- install_go install_zig for some; SLOW=true to include slow ones)
+    vars:
+      DISTROS: '{{.DISTRO | default "debian ubuntu"}}'
+      FILTER: '{{if .CLI_ARGS}}--filter ''^({{.CLI_ARGS | replace " " "|"}})$''{{else if ne .SLOW "true"}}--filter-tags ''!slow''{{end}}'
+    cmds:
+      - for: { var: DISTROS }
+        task: bats
+        vars: { DISTRO_NAME: '{{.ITEM}}', TARGET: runtimes, FILE: functions.bats, ARGS: '{{.FILTER}}' }
+
+  test:full:
+    desc: Run debian/setup.sh end to end (takes hours)
+    vars:
+      DISTROS: '{{.DISTRO | default "debian ubuntu"}}'
+    cmds:
+      - for: { var: DISTROS }
+        task: bats
+        vars: { DISTRO_NAME: '{{.ITEM}}', TARGET: base, FILE: full.bats }
+
+  bats:
+    internal: true
+    requires:
+      vars: [DISTRO_NAME, TARGET, FILE]
+    vars:
+      BASE_IMAGE: '{{if eq .DISTRO_NAME "ubuntu"}}ubuntu:26.04{{else}}debian:trixie{{end}}'
+      TAG: '{{.IMAGE}}:{{.DISTRO_NAME}}-{{.TARGET}}'
+    preconditions:
+      - sh: '[ "{{.DISTRO_NAME}}" = debian ] || [ "{{.DISTRO_NAME}}" = ubuntu ]'
+        msg: 'DISTRO must be debian or ubuntu, not {{.DISTRO_NAME}}'
+    cmds:
+      - docker build --platform {{.PLATFORM}} --build-arg BASE_IMAGE={{.BASE_IMAGE}} --target {{.TARGET}} --tag {{.TAG}} --file tests/debian/Dockerfile .
+      # GITHUB_TOKEN is passed only when it is set
+      - docker run --rm --platform {{.PLATFORM}} -e GITHUB_TOKEN {{.TAG}} bats --timing --print-output-on-failure {{.ARGS}} tests/debian/{{.FILE}}
