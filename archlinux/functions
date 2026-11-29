@@ -48,6 +48,29 @@ install_all() {
   $HOME/git/installation/uv_tools_install.sh
 }
 
+# pyenv (from basic_packages) for managing python installations; called from
+# user_setup.sh
+install_python() {
+  # 3.14, not debian's 3.11: Arch ships OpenSSL 4, against which CPython
+  # before 3.14 cannot build its ssl module
+  pyenv install 3.14
+  pyenv global 3.14
+  # pyenv shims are not on PATH in a non-interactive shell
+  eval "$(pyenv init -)"
+}
+
+# n for nodejs, installed into $HOME/n (no sudo needed); called from
+# user_setup.sh
+install_node() {
+  export N_PREFIX=$HOME/n
+  curl -L https://bit.ly/n-install | bash -s -- -y
+  export PATH=$N_PREFIX/bin:$PATH
+
+  n install lts
+  mkdir -p $HOME/.npm-global
+  npm config set prefix $HOME/.npm-global
+}
+
 # Azure Data Studio was retired in Feb 2026
 # install_azure_data_studio_extensions() {
 #   cat $HOME/git/installation/azuredatastudio.extensions | xargs -n 1 /usr/bin/azuredatastudio --force --install-extension
@@ -62,6 +85,9 @@ install_all() {
 # }
 
 install_opam_packages() {
+  if [ ! -d $HOME/.opam ]; then
+    opam init -y
+  fi
   opam update
   cat $HOME/git/installation/opam_packages | xargs -n 1 opam install -y
 }

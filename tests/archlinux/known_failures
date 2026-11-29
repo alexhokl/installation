@@ -1,0 +1,4 @@
+# <distro> <function, script or package> <reason>
+# distro is arch; matching tests are skipped and matching packages
+# are not reported. A platform gap (not a container limit) also goes in the
+# "Platform differences" section of README.md.

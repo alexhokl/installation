@@ -4,7 +4,8 @@ This repository documents machine installation and configuration for macOS,
 Arch Linux, and Debian/Ubuntu systems. It is primarily composed of Bash shell
 scripts and plain-text package lists. There is no compiled code and no build
 system beyond the single `Makefile` target. The Debian/Ubuntu setup has
-Docker-based tests (`tests/debian`, run from `Taskfile.yaml`).
+Docker-based tests (`tests/debian`, `tests/archlinux`, run from
+`Taskfile.yaml`).
 
 ---
 
@@ -14,8 +15,10 @@ Docker-based tests (`tests/debian`, run from `Taskfile.yaml`).
 installation/
 ├── README.md                 # Human notes; each platform directory has its own
 ├── Makefile                  # Single target: print-latest-versions
-├── Taskfile.yaml             # Docker-based tests of the Debian/Ubuntu setup
-├── tests/debian/             # Dockerfile, bats tests and known_failures
+├── Taskfile.yaml             # Docker-based tests of the Debian/Ubuntu and Arch Linux setups
+├── tests/                    # Docker-based bats tests
+│   ├── debian/               # Dockerfile, bats tests and known_failures
+│   └── archlinux/            # Dockerfile, bats tests and known_failures
 ├── functions_common          # Shared Bash functions sourced by all platforms
 ├── versions_on_github.json   # Pinned tool versions (owner/repo: version format)
 ├── print_latest_versions.sh  # Queries GitHub API to refresh versions_on_github.json
@@ -137,21 +140,22 @@ install_pipx_packages          # install all pipx tools (macOS only)
 update_python_packages         # pip upgrade all packages in requirements.txt
 ```
 
-### Tests (Debian/Ubuntu)
+### Tests (Debian/Ubuntu and Arch Linux)
 
-The Debian/Ubuntu setup is tested in Docker on `debian:trixie` and
-`ubuntu:26.04` (`linux/amd64`) with bats; macOS, Arch Linux, Raspberry Pi OS
-and Windows are validated by running the scripts on a real machine.
+The Debian/Ubuntu and Arch Linux setups are tested in Docker on
+`debian:trixie`, `ubuntu:26.04` and `archlinux:base-devel` (`linux/amd64`)
+with bats; macOS, Raspberry Pi OS and Windows are validated by running the
+scripts on a real machine.
 
 ```bash
 task test                               # static + packages + functions (no slow tests)
 task test:static                        # bash -n, shellcheck errors, list files, test coverage
-task test:packages                      # apt repositories and the package scripts
+task test:packages                      # package scripts, the AUR (SLOW=true includes the AUR installs)
 task test:functions                     # each step of install_all
 task test:functions -- install_go       # one or more steps by name
 task test:functions SLOW=true           # include tests tagged slow
-task test:full                          # debian/setup.sh end to end (hours)
-DISTRO=ubuntu task test:static          # one distribution only (debian or ubuntu)
+task test:full                          # the setup scripts end to end (hours)
+DISTRO=arch task test:static            # one distribution only (debian, ubuntu or arch)
 ```
 
 - `tests/debian/Dockerfile` builds a `base` image (`apt_repositories.sh` and
@@ -159,21 +163,33 @@ DISTRO=ubuntu task test:static          # one distribution only (debian or ubunt
   `install_node`, `install_go`, `install_cargo`, `install_ruby`), running as
   the non-root user `tester` with passwordless `sudo`. The repository is
   copied last, so only changed steps are rebuilt.
+- `tests/archlinux/Dockerfile` has the same layout: `os` runs
+  `archlinux/basic_packages` (several GB, `ollama-cuda` brings CUDA),
+  `toolchains` adds `install_python`, `install_node` and `configure_rust`
+  (extracted from `archlinux/functions` with `declare -f`), and `runtimes`
+  copies the repository. `bootstrap` sets `DisableSandbox` in `pacman.conf`
+  (pacman 7's download sandbox cannot be set up inside a container); the
+  setup scripts keep it on a real machine.
 - `debian/setup.sh` uses the files of the checkout it runs from (keep it at
   `~/git/installation`, which `debian/functions` reads) and downloads them
   from `master` only when piped through `curl`. `IS_CONTAINER=true` (set
   automatically when `/.dockerenv` exists) skips snaps, group changes,
   desktop packages, cloning `repo_list` and dotfiles.
-- `tests/debian/functions.bats` has one test per step of `install_all`, named
-  after the function or script; `static.bats` fails when a step has no test.
-  Pinned tools are checked with `check_pinned` (binary, pinned version, second
-  run prints "is up-to-date"), others with `check_up_to_date` or
-  `check_installed` (`tests/debian/helpers.bash`). Tag a test that takes long
-  with `# bats test_tags=slow`.
-- A step or package that cannot work on one distribution goes in
-  `tests/debian/known_failures` (`<distro> <name> <reason>`; an apt source is
-  `apt:<host>`), and the same reason in the "Platform differences" section of
-  `README.md`.
+  `archlinux/user_setup.sh` is checkout-aware the same way, and its
+  `IS_CONTAINER` also skips the ui packages, the AUR (yay), VS Code
+  extensions, the i3 configs and systemctl.
+- `tests/debian/functions.bats` and `tests/archlinux/functions.bats` have one
+  test per step of `install_all`, named after the function or script;
+  `static.bats` fails when a step has no test. Pinned tools are checked with
+  `check_pinned` (binary, pinned version, second run prints "is up-to-date"),
+  others with `check_up_to_date` or `check_installed` (`helpers.bash` in the
+  same directory). Tag a test that takes long with
+  `# bats test_tags=slow`; `packages.bats` builds `yay` from the AUR with
+  `makepkg` and checks the AUR list resolves with `yay -Si`.
+- A step or package that cannot work on one distribution goes in that
+  platform's `known_failures` (`<distro> <name> <reason>`; on Debian an apt
+  source is `apt:<host>`), and the same reason in the "Platform differences"
+  section of `README.md`.
 - `test:functions DISTRO=ubuntu` needs a native linux/amd64 host (Docker
   Desktop's x86_64 emulation on Apple Silicon cannot extract tarballs under
   Ubuntu 26.04's glibc); the static and package tests cover Ubuntu anywhere.

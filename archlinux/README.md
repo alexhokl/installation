@@ -58,6 +58,13 @@ After reboot, login as a normal user
 
 Once the above has been completed, reboot again.
 
+Downloaded to `~/setup.sh`, `user_setup.sh` downloads its lists and scripts
+from `master`. To try unpushed changes, run it from a checkout at
+`~/git/installation` instead
+(`bash ~/git/installation/archlinux/user_setup.sh`); it then uses the files of
+that checkout. The Docker-based tests (`task test`, see the "Testing" section
+of the top-level `README.md`) run it this way.
+
 The following commands can be ran to import keys from public key server.
 
 ```sh

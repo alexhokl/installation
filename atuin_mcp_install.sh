@@ -11,5 +11,7 @@ if [[ -z "$_ATUIN" ]]; then
   exit 0
 fi
 
-"$_ATUIN" setup --only --mcp --agents claude-code
-"$_ATUIN" setup --only --mcp --agents opencode
+# --shell-history: setup --mcp needs a history source for the MCP tools to
+# search, which a fresh machine does not have yet
+"$_ATUIN" setup --only --mcp --shell-history --agents claude-code
+"$_ATUIN" setup --only --mcp --shell-history --agents opencode

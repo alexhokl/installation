@@ -5,9 +5,10 @@ sudo pacman -Syy
 curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/archlinux/basic_packages \
   | xargs -n 1 sudo pacman -S --noconfirm
 
-# install python
-pyenv install 3.11
-pyenv global 3.11
+# install python; 3.14, not 3.11: Arch ships OpenSSL 4, against which
+# CPython before 3.14 cannot build its ssl module
+pyenv install 3.14
+pyenv global 3.14
 # pyenv shims are not on PATH in a non-interactive shell
 eval "$(pyenv init -)"
 

@@ -2,25 +2,31 @@ This documents the installations of my machines.
 
 ## Testing
 
-The Debian/Ubuntu setup is tested in Docker (`debian:trixie` and
-`ubuntu:26.04`, `linux/amd64`) with [bats](https://github.com/bats-core/bats-core),
-run with [Task](https://taskfile.dev) from `Taskfile.yaml`:
+The Debian/Ubuntu and Arch Linux setups are tested in Docker
+(`debian:trixie`, `ubuntu:26.04` and `archlinux:base-devel`, `linux/amd64`)
+with [bats](https://github.com/bats-core/bats-core), run with
+[Task](https://taskfile.dev) from `Taskfile.yaml`:
 
 - `task test` runs the static checks, the package scripts and each step of
-  `install_all` (without slow ones) on both distributions
+  `install_all` (without slow ones) on all three distributions
 - `task test:functions -- install_go` runs the tests of some steps
 - `task test:functions SLOW=true` includes the slow steps (Android Studio,
   VS Code extensions, Go and cargo packages)
-- `task test:full` runs `debian/setup.sh` end to end
-- `DISTRO=debian` or `DISTRO=ubuntu` limits a target to one distribution
+- `task test:packages SLOW=true` includes installing the AUR packages
+- `task test:full` runs `debian/setup.sh` and `archlinux/user_setup.sh` end
+  to end
+- `DISTRO=debian`, `DISTRO=ubuntu` or `DISTRO=arch` limits a target to one
+  distribution
 
 Steps that cannot work on one distribution are listed with their reason in
-`tests/debian/known_failures`, and below under "Platform differences".
-`test:functions DISTRO=ubuntu` needs a native linux/amd64 host: on Apple
-Silicon, Docker Desktop's x86_64 emulation does not implement a syscall that
-Ubuntu 26.04's glibc uses (`tar` fails with "Function not implemented" when
-pyenv extracts Python; Debian's older glibc works). The static and package
-tests cover Ubuntu on any host.
+`tests/debian/known_failures` or `tests/archlinux/known_failures`, and below
+under "Platform differences". `test:functions DISTRO=ubuntu` needs a native
+linux/amd64 host: on Apple Silicon, Docker Desktop's x86_64 emulation does not
+implement a syscall that Ubuntu 26.04's glibc uses (`tar` fails with "Function
+not implemented" when pyenv extracts Python; Debian's older glibc works). The
+static and package tests cover Ubuntu on any host. The Arch images download
+several GB for `ollama-cuda` (kept as-is, it brings the CUDA backend for
+ollama), so their first build is slow.
 
 ## Platform differences
 
