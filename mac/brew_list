@@ -67,6 +67,7 @@ neovim
 ocaml
 opam
 openapi-generator
+opencode
 openssl
 pigz
 pinentry-mac
@@ -87,7 +88,6 @@ signal-cli
 smallstep/smallstep/step
 socat
 sqlcmd
-sst/tap/opencode
 stylua
 taplo
 tmux
