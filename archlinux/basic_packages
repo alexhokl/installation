@@ -41,7 +41,6 @@ gettext
 git
 git-sizer
 github-cli
-gke-gcloud-auth-plugin
 glow
 gnupg
 go
@@ -100,8 +99,7 @@ perl-image-exiftool
 pigz
 pkg-config
 popeye
-postgresql
-postgresql-client
+postgresql-libs
 protobuf
 proton-vpn-gtk-app
 pyenv
