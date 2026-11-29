@@ -81,7 +81,7 @@ install_cargo_packages() {
   while read -r _URL; do
     [ -z "$_URL" ] && continue
     _CURRENT_COMMIT=$(awk -v u="$_URL" 'index($3, u "#") == 1 { sub(/.*#/, "", $3); print $3 }' "$INSTALL_DIR/installed" | tail -1)
-    _LATEST_COMMIT=$(git ls-remote "$_URL" HEAD 2> /dev/null | awk '{ print $1 }')
+    _LATEST_COMMIT=$(GIT_CONFIG_GLOBAL=/dev/null git ls-remote "$_URL" HEAD 2> /dev/null | awk '{ print $1 }')
     if [ -n "$_CURRENT_COMMIT" ] && [ -n "$_LATEST_COMMIT" ] && [[ "$_LATEST_COMMIT" == "$_CURRENT_COMMIT"* ]]; then
       echo "$_URL ($_CURRENT_COMMIT) is up-to-date."
     else
@@ -164,7 +164,33 @@ install_go_packages() {
 }
 
 update_npm_packages() {
-  cat $HOME/git/installation/npm-list.txt | xargs -n 1 npm install -g
+  _NPM_PACKAGES_FILE=$HOME/git/installation/npm-list.txt
+  INSTALL_DIR=$(mktemp -d)
+
+  # installed global packages: <name> <version>
+  npm ls -g --depth=0 --json 2> /dev/null \
+    | jq -r '.dependencies // {} | to_entries[] | "\(.key) \(.value.version)"' > "$INSTALL_DIR/installed"
+  # outdated global packages (npm outdated exits 1 when there are any)
+  npm outdated -g --json 2> /dev/null \
+    | jq -r 'to_entries[] | select(.value.current != .value.latest) | .key' > "$INSTALL_DIR/outdated"
+
+  : > "$INSTALL_DIR/to_install"
+  while read -r _PACKAGE; do
+    [ -z "$_PACKAGE" ] && continue
+    _CURRENT_VERSION=$(awk -v n="$_PACKAGE" '$1 == n { print $2; exit }' "$INSTALL_DIR/installed")
+    if [ -z "$_CURRENT_VERSION" ] || grep -qxF "$_PACKAGE" "$INSTALL_DIR/outdated"; then
+      echo "$_PACKAGE" >> "$INSTALL_DIR/to_install"
+    else
+      echo "$_PACKAGE ($_CURRENT_VERSION) is up-to-date."
+    fi
+  done < "$_NPM_PACKAGES_FILE"
+
+  if [ -s "$INSTALL_DIR/to_install" ]; then
+    xargs -n 1 npm install -g < "$INSTALL_DIR/to_install"
+  else
+    echo "All npm packages are up-to-date."
+  fi
+  rm -rf "$INSTALL_DIR"
 }
 
 install_npx_skills() {
@@ -172,8 +198,73 @@ install_npx_skills() {
 }
 
 update_python_packages() {
-  python -m pip install --upgrade --user pip
-  python -m pip install --upgrade --user -r $HOME/git/installation/requirements.txt
+  _REQUIREMENTS_FILE=$HOME/git/installation/requirements.txt
+  INSTALL_DIR=$(mktemp -d)
+  mkdir "$INSTALL_DIR/pypi"
+
+  # installed distributions (tab-separated):
+  # <normalised name> <version> <vcs url or -> <commit or ->
+  python -m pip inspect 2> /dev/null | jq -r '
+    .installed[]
+    | [(.metadata.name | ascii_downcase | gsub("[-_.]+"; "-")),
+       .metadata.version,
+       (.direct_url.url // "-"),
+       (.direct_url.vcs_info.commit_id // "-")]
+    | @tsv
+  ' > "$INSTALL_DIR/installed"
+
+  # registry packages (pip itself first); fetch their PyPI entries in parallel
+  { echo pip; grep -v '^git+' "$_REQUIREMENTS_FILE"; } | grep -v '^$' > "$INSTALL_DIR/registry"
+  xargs -P 8 -I {} curl -fsSL "https://pypi.org/pypi/{}/json" -o "$INSTALL_DIR/pypi/{}" < "$INSTALL_DIR/registry"
+
+  # install when missing, outdated or the lookup failed
+  _PIP_OUTDATED=""
+  : > "$INSTALL_DIR/to_install"
+  while read -r _NAME; do
+    _KEY=$(echo "$_NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[-_.]+/-/g')
+    _CURRENT_VERSION=$(awk -F '\t' -v n="$_KEY" '$1 == n { print $2; exit }' "$INSTALL_DIR/installed")
+    _LATEST_VERSION=""
+    if [ -s "$INSTALL_DIR/pypi/$_NAME" ]; then
+      _LATEST_VERSION=$(jq -r '.info.version // empty' "$INSTALL_DIR/pypi/$_NAME")
+    fi
+    if [ -n "$_CURRENT_VERSION" ] && [ "$_CURRENT_VERSION" == "$_LATEST_VERSION" ]; then
+      echo "$_NAME ($_CURRENT_VERSION) is up-to-date."
+    elif [ "$_NAME" == "pip" ]; then
+      _PIP_OUTDATED=1
+    else
+      echo "$_NAME" >> "$INSTALL_DIR/to_install"
+    fi
+  done < "$INSTALL_DIR/registry"
+
+  # git packages: install when missing or the remote HEAD has moved
+  grep '^git+' "$_REQUIREMENTS_FILE" > "$INSTALL_DIR/git"
+  while read -r _ENTRY; do
+    _URL=${_ENTRY#git+}
+    _CURRENT_COMMIT=$(awk -F '\t' -v u="$_URL" '$3 == u { print $4; exit }' "$INSTALL_DIR/installed")
+    _LATEST_COMMIT=$(GIT_CONFIG_GLOBAL=/dev/null git ls-remote "$_URL" HEAD 2> /dev/null | awk '{ print $1 }')
+    if [ -n "$_CURRENT_COMMIT" ] && [ "$_CURRENT_COMMIT" == "$_LATEST_COMMIT" ]; then
+      echo "$_URL (${_CURRENT_COMMIT:0:8}) is up-to-date."
+    else
+      echo "$_ENTRY" >> "$INSTALL_DIR/to_install_git"
+    fi
+  done < "$INSTALL_DIR/git"
+
+  if [ -n "$_PIP_OUTDATED" ]; then
+    python -m pip install --upgrade --user pip
+  fi
+  if [ -s "$INSTALL_DIR/to_install" ]; then
+    xargs python -m pip install --upgrade --user < "$INSTALL_DIR/to_install"
+  fi
+  # pip skips a git package whose version is unchanged even if its commit moved,
+  # so force a reinstall of the package alone, then install any new dependencies
+  if [ -s "$INSTALL_DIR/to_install_git" ]; then
+    xargs python -m pip install --user --force-reinstall --no-deps < "$INSTALL_DIR/to_install_git"
+    xargs python -m pip install --user < "$INSTALL_DIR/to_install_git"
+  fi
+  if [ -z "$_PIP_OUTDATED" ] && [ ! -s "$INSTALL_DIR/to_install" ] && [ ! -s "$INSTALL_DIR/to_install_git" ]; then
+    echo "All Python packages are up-to-date."
+  fi
+  rm -rf "$INSTALL_DIR"
 }
 
 install_gcloud_components() {
