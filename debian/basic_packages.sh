@@ -84,6 +84,8 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	luarocks \
 	lynx \
 	make \
+	msodbcsql18 \
+	mssql-tools18 \
 	myrepos \
 	neomutt \
 	neovim \
