@@ -1,1 +1,43 @@
 This documents the installations of my machines.
+
+## Platform differences
+
+### Sources
+
+Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `mac/cask_list`, `mac/setup.sh` (incl. `mas`), `mac/functions`; `archlinux/basic_packages`, `aur_packages`, `ui_packages`, `user_setup.sh`, `archlinux/functions`; `debian/basic_packages.sh`, `desktop_packages.sh`, `ui_packages.sh`, `debian/setup.sh`, `debian/functions`. Shared lists and scripts (`go_packages`, `cargo_packages`, `requirements.txt`, `npm-list.txt`, `dotnet_tools`, VS Code extensions, `gem-list`, `gh_extensions`, `uv_tools_install.sh`) are used on all three, so a tool counts as present if any of them provides it (e.g. `git-delta`, `gitleaks`, `task`, `hey`, `wishlist`, `yt-dlp`, `icdiff`, `yq`, `d2`, `qq`, `rbac-lookup`, `ytt`, `yj`, `zns`, `spotify_player` are everywhere). Functions defined but never called (`install_asdf`, `install_yq`, `install_d2`, `install_glow`, `install_redis_cli`, mac `install_krew`) do not count. Build libraries (`lib*-dev`), firmware, GNU replacements on macOS and init/system plumbing are left out.
+
+### macOS only
+
+- Apps (cask/mas): balenaetcher, bitwarden, Claude desktop, emclient (no Linux version), google-drive (no Linux client; Linux uses `rclone`), mactex, microsoft-office, microsoft-teams, opencode-desktop, oracle-jdk, sloth, spotify, Xcode, NextDNS, reMarkable, Windows App (Linux has freerdp instead), openvpn-connect (Linux has openvpn instead)
+- uv tools: mlx-lm, mlx-vlm (MLX targets Apple silicon)
+- Nerd/dyslexic fonts
+- macOS-specific: aerospace (≈ i3), displayplacer, mas, pinentry-mac, system `defaults` preferences, trusted Homebrew taps (`mac/brew_trusted_taps`)
+
+### Arch Linux + Debian, not macOS
+
+ffmpeg, wget, tree, the_silver_searcher, nnn, rclone, sshfs, git-sizer, lolcat, speedtest-cli, nuget, powershell, krew + `krew_list` plugins, calcurse, hopenpgp-tools, indent, darktable, peek, Proton VPN, qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, wireshark CLI (tshark — needed by `termshark` from `go_packages`), Lens (AUR `lens-bin` / snap `kontena-lens`), input-leap/barrier, plus Linux desktop: i3, i3blocks, i3lock, rofi, feh, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
+
+### macOS + Arch, not Debian
+
+None.
+
+### macOS + Debian, not Arch
+
+None.
+
+### Arch only
+
+clang, light, docker-buildx/docker-compose, ccid/pcscd (smartcard), lightdm, ollama-cuda (CUDA backend for ollama)
+
+### Debian only
+
+libreswan/xl2tpd/pptp (L2TP/IPsec/PPTP VPN), byzanz, pavucontrol, rxvt-unicode, suckless-tools (dmenu), xcompmgr, bridge-utils, helm via snap (also apt)
+
+### Notes
+
+- Debian only installs ripgrep when the distro is `debian`, not Ubuntu.
+- SQL Server tools: macOS gets msodbcsql18 + go-sqlcmd; Arch gets msodbcsql + mssql-tools + go-sqlcmd; Debian gets msodbcsql18 + mssql-tools18 + go-sqlcmd. The ODBC-based `sqlcmd` and `bcp` from mssql-tools live in `/opt/mssql-tools18/bin`, which is not on `PATH`.
+- Debian installs many tools from pinned GitHub releases in `debian/functions` (versions in `versions_on_github.json`); llama.cpp, opencode, zig and aws-cli follow their newest release instead of a pin.
+- Debian's `bat` command is `batcat`; `debian/setup.sh` links it as `bat`.
+- Slack desktop comes from the Mac App Store (`mas`) on macOS, the AUR on Arch and snap on Debian.
+- Neovim formatters (`~/.vim/lua/config/format.lua`) use Homebrew paths on macOS and `$PATH` on Linux.
