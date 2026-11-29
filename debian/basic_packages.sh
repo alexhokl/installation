@@ -38,6 +38,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	graphviz \
 	helm \
 	hopenpgp-tools \
+	imagemagick \
 	indent \
 	jq \
 	kcat \
