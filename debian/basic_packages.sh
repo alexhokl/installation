@@ -35,6 +35,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	gnupg-agent \
 	gnupg2 \
 	google-cloud-cli \
+	graphviz \
 	helm \
 	hopenpgp-tools \
 	indent \

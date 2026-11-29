@@ -45,6 +45,7 @@ gnupg
 go
 golangci-lint
 google-cloud-cli
+graphviz
 gum
 helm
 hexyl
