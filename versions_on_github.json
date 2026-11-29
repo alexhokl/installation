@@ -13,5 +13,6 @@
   "astral-sh/ruff": "0.17.6",
   "runmedev/runme": "3.17.8",
   "JohnnyMorganz/StyLua": "2.6.0",
-  "tamasfe/taplo": "0.10.0"
+  "tamasfe/taplo": "0.10.0",
+  "facebook/watchman": "2026.11.23.00"
 }
