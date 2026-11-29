@@ -97,8 +97,55 @@ install_d2() {
 }
 
 install_pipx_packages() {
-  cat $HOME/git/installation/pipx_packages | xargs -n 1 pipx install
-  pipx inject mdformat mdformat-gfm
+  _PIPX_PACKAGES_FILE=$HOME/git/installation/pipx_packages
+  INSTALL_DIR=$(mktemp -d)
+  mkdir "$INSTALL_DIR/pypi"
+
+  # installed packages, main and injected: <venv> <normalised package> <version>
+  pipx list --json 2> /dev/null | jq -r '
+    .venvs // {} | to_entries[] | .key as $venv | .value.metadata
+    | (.main_package, (.injected_packages // {} | .[]))
+    | "\($venv) \(.package | ascii_downcase | gsub("[-_.]+"; "-")) \(.package_version)"
+  ' > "$INSTALL_DIR/installed"
+
+  # wanted packages: <venv> <package>; injected packages follow their venv
+  grep -v '^$' "$_PIPX_PACKAGES_FILE" | awk '{ print $1, $1 }' > "$INSTALL_DIR/wanted"
+  echo "mdformat mdformat-gfm" >> "$INSTALL_DIR/wanted"
+
+  # fetch the PyPI entries of all wanted packages in parallel
+  awk '{ print $2 }' "$INSTALL_DIR/wanted" \
+    | xargs -P 8 -I {} curl -fsSL "https://pypi.org/pypi/{}/json" -o "$INSTALL_DIR/pypi/{}"
+
+  # install when missing, upgrade when outdated or the lookup failed
+  : > "$INSTALL_DIR/commands"
+  while read -r _VENV _PACKAGE; do
+    _KEY=$(echo "$_PACKAGE" | tr '[:upper:]' '[:lower:]' | sed -E 's/[-_.]+/-/g')
+    _CURRENT_VERSION=$(awk -v v="$_VENV" -v p="$_KEY" '$1 == v && $2 == p { print $3; exit }' "$INSTALL_DIR/installed")
+    _LATEST_VERSION=""
+    if [ -s "$INSTALL_DIR/pypi/$_PACKAGE" ]; then
+      _LATEST_VERSION=$(jq -r '.info.version // empty' "$INSTALL_DIR/pypi/$_PACKAGE")
+    fi
+    if [ -n "$_CURRENT_VERSION" ] && [ "$_CURRENT_VERSION" == "$_LATEST_VERSION" ]; then
+      echo "$_PACKAGE ($_CURRENT_VERSION) is up-to-date."
+    elif [ "$_VENV" == "$_PACKAGE" ] && [ -z "$_CURRENT_VERSION" ]; then
+      echo "pipx install $_PACKAGE" >> "$INSTALL_DIR/commands"
+    elif [ "$_VENV" == "$_PACKAGE" ]; then
+      echo "pipx upgrade $_PACKAGE" >> "$INSTALL_DIR/commands"
+    elif [ -z "$_CURRENT_VERSION" ]; then
+      echo "pipx inject $_VENV $_PACKAGE" >> "$INSTALL_DIR/commands"
+    else
+      echo "pipx runpip $_VENV install --upgrade $_PACKAGE" >> "$INSTALL_DIR/commands"
+    fi
+  done < "$INSTALL_DIR/wanted"
+
+  if [ -s "$INSTALL_DIR/commands" ]; then
+    while read -r _COMMAND; do
+      $_COMMAND < /dev/null
+    done < "$INSTALL_DIR/commands"
+  else
+    echo "All pipx packages are up-to-date."
+  fi
+  rm -rf "$INSTALL_DIR"
 }
 
 setup_three_finger_drag() {
