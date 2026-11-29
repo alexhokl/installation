@@ -50,7 +50,6 @@ sudo ACCEPT_EULA=Y apt install -y \
 	libyaml-dev \
 	libzip-dev \
 	make \
-	nnn \
 	pkg-config \
 	printer-driver-cups-pdf \
 	ripgrep \
