@@ -37,7 +37,65 @@ install_cargo_packages() {
 }
 
 install_go_packages() {
-  cat $HOME/git/installation/go_packages | xargs -n 1 go install
+  _GO_PACKAGES_FILE=$HOME/git/installation/go_packages
+  _GOBIN=$(go env GOBIN)
+  if [ -z "$_GOBIN" ]; then
+    _GOBIN="$(go env GOPATH)/bin"
+  fi
+  _GO_VERSION=$(go env GOVERSION)
+  INSTALL_DIR=$(mktemp -d)
+
+  # inventory of installed binaries: <package path> <module path> <module version> <go version>
+  go version -m "$_GOBIN" 2> /dev/null | awk '
+    /^[^\t]/ { gover = $NF; pkg = "" }
+    $1 == "path" { pkg = $2 }
+    $1 == "mod" && pkg != "" { print pkg, $2, $3, gover }
+  ' > "$INSTALL_DIR/installed"
+
+  # packages not installed or built with another Go version are installed;
+  # the others are checked against the version their query resolves to
+  : > "$INSTALL_DIR/to_install"
+  : > "$INSTALL_DIR/candidates"
+  _QUERIES=()
+  while read -r _ENTRY; do
+    [ -z "$_ENTRY" ] && continue
+    _PKG=${_ENTRY%@*}
+    _QUERY=${_ENTRY##*@}
+    if [[ "$_PKG" == */... ]]; then
+      _MATCH=$(awk -v p="${_PKG%/...}" '$1 == p || index($1, p "/") == 1 { print; exit }' "$INSTALL_DIR/installed")
+    else
+      _MATCH=$(awk -v p="$_PKG" '$1 == p { print; exit }' "$INSTALL_DIR/installed")
+    fi
+    read -r _ _MOD _MOD_VERSION _BUILT_WITH <<< "$_MATCH"
+    if [ -z "$_MATCH" ] || [ "$_BUILT_WITH" != "$_GO_VERSION" ]; then
+      echo "$_ENTRY" >> "$INSTALL_DIR/to_install"
+    else
+      echo "$_ENTRY $_MOD_VERSION" >> "$INSTALL_DIR/candidates"
+      _QUERIES+=("$_MOD@$_QUERY")
+    fi
+  done < "$_GO_PACKAGES_FILE"
+
+  # resolve all module queries in one call (output follows argument order;
+  # a failed lookup prints "-" and the package is reinstalled)
+  if [ ${#_QUERIES[@]} -gt 0 ]; then
+    pushd "$INSTALL_DIR" > /dev/null
+    GOWORK=off go list -m -e -f '{{if .Error}}-{{else}}{{.Version}}{{end}}' "${_QUERIES[@]}" > "$INSTALL_DIR/resolved" 2> /dev/null
+    popd > /dev/null
+    paste -d ' ' "$INSTALL_DIR/candidates" "$INSTALL_DIR/resolved" | while read -r _ENTRY _CURRENT_VERSION _LATEST_VERSION; do
+      if [ "$_CURRENT_VERSION" == "$_LATEST_VERSION" ]; then
+        echo "${_ENTRY%@*} ($_CURRENT_VERSION) is up-to-date."
+      else
+        echo "$_ENTRY" >> "$INSTALL_DIR/to_install"
+      fi
+    done
+  fi
+
+  if [ -s "$INSTALL_DIR/to_install" ]; then
+    xargs -n 1 -P 4 go install < "$INSTALL_DIR/to_install"
+  else
+    echo "All Go packages are up-to-date."
+  fi
+  rm -rf "$INSTALL_DIR"
 }
 
 update_npm_packages() {
