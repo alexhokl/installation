@@ -21,6 +21,7 @@ cloudflared
 cmake
 cups
 cups-pdf
+dart-sass
 debugedit
 dkms
 dnsutils

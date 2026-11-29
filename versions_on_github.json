@@ -7,5 +7,6 @@
   "biomejs/biome": "2.6.9",
   "golangci/golangci-lint": "2.15.0",
   "AsamK/signal-cli": "0.14.10",
-  "kubescape/kubescape": "4.0.21"
+  "kubescape/kubescape": "4.0.21",
+  "sass/dart-sass": "1.108.2"
 }

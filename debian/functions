@@ -31,6 +31,7 @@ update_all() {
   install_golangci_lint
   install_signal_cli
   install_kubescape
+  install_sass
 }
 
 install_all() {
@@ -78,6 +79,7 @@ install_all() {
   install_golangci_lint
   install_signal_cli
   install_kubescape
+  install_sass
 }
 
 install_ruby() {
@@ -470,4 +472,30 @@ install_kubescape() {
 
   curl -o $INSTALL_DIR/kubescape.deb -fsSL https://github.com/kubescape/kubescape/releases/download/v${_VERSION}/kubescape_${_VERSION}_linux_$(dpkg --print-architecture).deb || return
   sudo dpkg -i $INSTALL_DIR/kubescape.deb
+}
+
+install_sass() {
+  CURRENT_VERSION=
+  if [[ -n "$(which sass)" ]]; then
+    CURRENT_VERSION=$(sass --version)
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  INSTALL_PATH=/opt/dart-sass
+  _VERSION=$(jq -r '."sass/dart-sass"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "sass ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # the sass launcher runs the bundled Dart runtime from src/ next to it
+  _ARCH=$(uname -m | sed -e 's/x86_64/x64/' -e 's/aarch64/arm64/')
+  curl -o $INSTALL_DIR/dart-sass.tar.gz -fsSL https://github.com/sass/dart-sass/releases/download/${_VERSION}/dart-sass-${_VERSION}-linux-${_ARCH}.tar.gz || return
+  if [ -d "$INSTALL_PATH" ]; then
+    sudo rm -rf $INSTALL_PATH
+  fi
+  sudo tar xzf $INSTALL_DIR/dart-sass.tar.gz -C /opt
+  sudo ln -sf $INSTALL_PATH/sass $LOCAL_BIN/sass
 }
