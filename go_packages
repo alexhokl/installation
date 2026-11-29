@@ -4,7 +4,6 @@ github.com/Soulou/curl-unix-socket@master
 github.com/ajstarks/dchart/cmd/dchart@latest
 github.com/ajstarks/deck/cmd/pdfdeck@latest
 github.com/ajstarks/deck/cmd/pngdeck@latest
-github.com/axw/gocov/gocov@master
 github.com/bschaatsbergen/cidr@latest
 github.com/caddyserver/xcaddy/cmd/xcaddy@latest
 github.com/charmbracelet/crush@latest
@@ -15,7 +14,7 @@ github.com/charmbracelet/wishlist/cmd/wishlist@latest
 github.com/cloudentity/oauth2c@latest
 github.com/davecheney/httpstat@master
 github.com/dolmen-go/kittyimg/cmd/icat@latest
-github.com/errata-ai/vale/v3/cmd/vale@latest
+github.com/vale-cli/vale/v3/cmd/vale@latest
 github.com/fairwindsops/nova@master
 github.com/gcla/termshark/v2/cmd/termshark@master
 github.com/go-delve/delve/cmd/dlv@master
