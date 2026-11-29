@@ -23,6 +23,7 @@ update_all() {
   install_slack_cli
   install_reddit_tui
   install_hugo
+  update_protobuf_flutter
   install_mermaid_ascii
   install_alejandra
   install_runme
