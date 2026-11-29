@@ -34,6 +34,7 @@ update_all() {
   install_sass
   install_llama_cpp
   install_openapi_generator
+  install_ruff
 }
 
 install_all() {
@@ -84,6 +85,7 @@ install_all() {
   install_sass
   install_llama_cpp
   install_openapi_generator
+  install_ruff
 }
 
 install_ruby() {
@@ -562,4 +564,26 @@ install_openapi_generator() {
   printf '#!/bin/bash\nexec java -jar %s/openapi-generator-cli.jar "$@"\n' $INSTALL_PATH > $INSTALL_DIR/openapi-generator
   chmod +x $INSTALL_DIR/openapi-generator
   sudo /bin/mv -f $INSTALL_DIR/openapi-generator $LOCAL_BIN/
+}
+
+install_ruff() {
+  CURRENT_VERSION=
+  if [[ -n "$(which ruff)" ]]; then
+    CURRENT_VERSION=$(ruff --version | awk '{ print $2 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."astral-sh/ruff"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "ruff ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # static (musl) build; Debian stable only has ruff in testing
+  _NAME=ruff-$(uname -m)-unknown-linux-musl
+  curl -o $INSTALL_DIR/ruff.tar.gz -fsSL https://github.com/astral-sh/ruff/releases/download/${_VERSION}/${_NAME}.tar.gz || return
+  tar xzf $INSTALL_DIR/ruff.tar.gz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/${_NAME}/ruff $LOCAL_BIN/
 }

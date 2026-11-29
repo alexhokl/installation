@@ -108,6 +108,7 @@ rclone
 redis
 ripgrep
 ruby
+ruff
 rustup
 sane
 sane-airscan
