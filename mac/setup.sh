@@ -3,6 +3,8 @@
 # brew is not on PATH until the shell profile is set up by dotfiles
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
+# taps outside Homebrew must be trusted before their formulae and casks load
+curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/mac/brew_trusted_taps | xargs brew trust --tap
 curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/mac/brew_list | xargs -n 1 brew install
 curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/mac/cask_list | xargs -n 1 brew install --cask
 brew link --force libpq

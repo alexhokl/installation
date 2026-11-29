@@ -42,6 +42,7 @@ installation/
 │   ├── setup.sh              # Full macOS setup
 │   ├── functions             # macOS-specific Bash functions
 │   ├── brew_list             # Homebrew formulae
+│   ├── brew_trusted_taps     # Third-party taps to `brew trust` (one per line)
 │   └── cask_list             # Homebrew casks
 ├── archlinux/                # Arch Linux setup scripts and package lists
 │   ├── setup.sh              # Disk partitioning + base install (run as root)
