@@ -32,8 +32,73 @@ install_gh_extensions() {
 }
 
 install_cargo_packages() {
-  cat $HOME/git/installation/cargo_packages | xargs -n 1 cargo install
-  cat $HOME/git/installation/cargo_git_packages | xargs -n 1 cargo install --git
+  _CARGO_PACKAGES_FILE=$HOME/git/installation/cargo_packages
+  _CARGO_GIT_PACKAGES_FILE=$HOME/git/installation/cargo_git_packages
+  INSTALL_DIR=$(mktemp -d)
+  mkdir "$INSTALL_DIR/index"
+
+  # installed crates: <name> <version> [<git url>#<commit>], lowest version first
+  cargo install --list | awk '
+    /^[^ ]/ {
+      sub(/:$/, "")
+      v = $2; sub(/^v/, "", v)
+      s = $3; gsub(/[()]/, "", s)
+      print $1, v, s
+    }
+  ' | sort -k1,1 -k2,2V > "$INSTALL_DIR/installed"
+
+  # fetch the crates.io sparse index entry of every crate in parallel
+  grep -v '^$' "$_CARGO_PACKAGES_FILE" | xargs -P 8 -I {} bash -c '
+    _NAME=$(echo "$1" | tr "[:upper:]" "[:lower:]")
+    case ${#_NAME} in
+      1) _PREFIX=1 ;;
+      2) _PREFIX=2 ;;
+      3) _PREFIX=3/${_NAME:0:1} ;;
+      *) _PREFIX=${_NAME:0:2}/${_NAME:2:2} ;;
+    esac
+    curl -fsSL "https://index.crates.io/$_PREFIX/$_NAME" -o "$2/$1"
+  ' _ {} "$INSTALL_DIR/index"
+
+  # registry crates: install when missing, outdated or the lookup failed;
+  # a different rustc alone does not trigger a rebuild
+  : > "$INSTALL_DIR/to_install"
+  while read -r _NAME; do
+    [ -z "$_NAME" ] && continue
+    _CURRENT_VERSION=$(awk -v n="$_NAME" '$1 == n && NF == 2 { v = $2 } END { print v }' "$INSTALL_DIR/installed")
+    _LATEST_VERSION=""
+    if [ -s "$INSTALL_DIR/index/$_NAME" ]; then
+      _LATEST_VERSION=$(jq -r 'select(.yanked | not) | .vers | select(contains("-") | not)' "$INSTALL_DIR/index/$_NAME" | sort -V | tail -1)
+    fi
+    if [ -n "$_CURRENT_VERSION" ] && [ "$_CURRENT_VERSION" == "$_LATEST_VERSION" ]; then
+      echo "$_NAME ($_CURRENT_VERSION) is up-to-date."
+    else
+      echo "$_NAME" >> "$INSTALL_DIR/to_install"
+    fi
+  done < "$_CARGO_PACKAGES_FILE"
+
+  # git crates: install when missing or the remote HEAD has moved
+  : > "$INSTALL_DIR/to_install_git"
+  while read -r _URL; do
+    [ -z "$_URL" ] && continue
+    _CURRENT_COMMIT=$(awk -v u="$_URL" 'index($3, u "#") == 1 { sub(/.*#/, "", $3); print $3 }' "$INSTALL_DIR/installed" | tail -1)
+    _LATEST_COMMIT=$(git ls-remote "$_URL" HEAD 2> /dev/null | awk '{ print $1 }')
+    if [ -n "$_CURRENT_COMMIT" ] && [ -n "$_LATEST_COMMIT" ] && [[ "$_LATEST_COMMIT" == "$_CURRENT_COMMIT"* ]]; then
+      echo "$_URL ($_CURRENT_COMMIT) is up-to-date."
+    else
+      echo "$_URL" >> "$INSTALL_DIR/to_install_git"
+    fi
+  done < "$_CARGO_GIT_PACKAGES_FILE"
+
+  if [ -s "$INSTALL_DIR/to_install" ]; then
+    xargs cargo install < "$INSTALL_DIR/to_install"
+  fi
+  if [ -s "$INSTALL_DIR/to_install_git" ]; then
+    xargs -n 1 cargo install --git < "$INSTALL_DIR/to_install_git"
+  fi
+  if [ ! -s "$INSTALL_DIR/to_install" ] && [ ! -s "$INSTALL_DIR/to_install_git" ]; then
+    echo "All cargo packages are up-to-date."
+  fi
+  rm -rf "$INSTALL_DIR"
 }
 
 install_go_packages() {
