@@ -5,7 +5,6 @@ _TOOLS=(
   "bagels --python 3.13"
   "posting --python 3.12"
   "llm"
-  "graphifyy"
   "litert-lm"
   "mlx-lm"
   "mlx-vlm"
