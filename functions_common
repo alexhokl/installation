@@ -24,11 +24,63 @@ install_vscode_extensions() {
 }
 
 install_dotnet_tools() {
-  cat $HOME/git/installation/dotnet_tools | xargs -n 1 dotnet tool install -g
+  _DOTNET_TOOLS_FILE=$HOME/git/installation/dotnet_tools
+  INSTALL_DIR=$(mktemp -d)
+  mkdir "$INSTALL_DIR/nuget"
+
+  # installed global tools: <lowercase package id> <version>
+  dotnet tool list -g 2> /dev/null | awk 'NR > 2 { print tolower($1), $2 }' > "$INSTALL_DIR/installed"
+
+  # fetch the NuGet version index of every tool in parallel
+  grep -v '^$' "$_DOTNET_TOOLS_FILE" | tr '[:upper:]' '[:lower:]' \
+    | xargs -P 8 -I {} curl -fsSL "https://api.nuget.org/v3-flatcontainer/{}/index.json" -o "$INSTALL_DIR/nuget/{}"
+
+  # install when missing, update when outdated or the lookup failed
+  : > "$INSTALL_DIR/to_install"
+  : > "$INSTALL_DIR/to_update"
+  while read -r _TOOL; do
+    [ -z "$_TOOL" ] && continue
+    _ID=$(echo "$_TOOL" | tr '[:upper:]' '[:lower:]')
+    _CURRENT_VERSION=$(awk -v n="$_ID" '$1 == n { print $2; exit }' "$INSTALL_DIR/installed")
+    _LATEST_VERSION=""
+    if [ -s "$INSTALL_DIR/nuget/$_ID" ]; then
+      _LATEST_VERSION=$(jq -r '[.versions[] | select(contains("-") | not)] | last // empty' "$INSTALL_DIR/nuget/$_ID")
+    fi
+    if [ -z "$_CURRENT_VERSION" ]; then
+      echo "$_TOOL" >> "$INSTALL_DIR/to_install"
+    elif [ "$_CURRENT_VERSION" == "$_LATEST_VERSION" ]; then
+      echo "$_TOOL ($_CURRENT_VERSION) is up-to-date."
+    else
+      echo "$_TOOL" >> "$INSTALL_DIR/to_update"
+    fi
+  done < "$_DOTNET_TOOLS_FILE"
+
+  if [ -s "$INSTALL_DIR/to_install" ]; then
+    xargs -n 1 dotnet tool install -g < "$INSTALL_DIR/to_install"
+  fi
+  if [ -s "$INSTALL_DIR/to_update" ]; then
+    xargs -n 1 dotnet tool update -g < "$INSTALL_DIR/to_update"
+  fi
+  if [ ! -s "$INSTALL_DIR/to_install" ] && [ ! -s "$INSTALL_DIR/to_update" ]; then
+    echo "All .NET tools are up-to-date."
+  fi
+  rm -rf "$INSTALL_DIR"
 }
 
 install_gh_extensions() {
-  cat $HOME/git/installation/gh_extensions | xargs -n 1 gh extension install
+  _GH_EXTENSIONS_FILE=$HOME/git/installation/gh_extensions
+
+  # installed extensions are listed as: <name> <owner/repo> <version>
+  _INSTALLED=$(gh extension list 2> /dev/null)
+  while read -r _REPO; do
+    [ -z "$_REPO" ] && continue
+    if echo "$_INSTALLED" | awk -F '\t' -v r="$_REPO" '$2 == r { found = 1 } END { exit !found }'; then
+      # gh checks the latest release and skips the extension when it is current
+      gh extension upgrade "${_REPO##*/gh-}" < /dev/null
+    else
+      gh extension install "$_REPO" < /dev/null
+    fi
+  done < "$_GH_EXTENSIONS_FILE"
 }
 
 install_cargo_packages() {
