@@ -53,7 +53,7 @@ kcat
 kompose
 kubectl
 kubectx
-kubescape/tap/kubescape-cli
+kubescape
 lcov
 libpq
 llama.cpp

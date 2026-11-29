@@ -30,6 +30,7 @@ update_all() {
   install_biome
   install_golangci_lint
   install_signal_cli
+  install_kubescape
 }
 
 install_all() {
@@ -76,6 +77,7 @@ install_all() {
   install_biome
   install_golangci_lint
   install_signal_cli
+  install_kubescape
 }
 
 install_ruby() {
@@ -450,4 +452,22 @@ install_signal_cli() {
   curl -o $INSTALL_DIR/signal-cli.tar.gz -fsSL https://github.com/AsamK/signal-cli/releases/download/v${_VERSION}/signal-cli-${_VERSION}-Linux-native.tar.gz || return
   tar xzf $INSTALL_DIR/signal-cli.tar.gz -C $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/signal-cli $LOCAL_BIN/
+}
+
+install_kubescape() {
+  CURRENT_VERSION=
+  if [[ -n "$(which kubescape)" ]]; then
+    CURRENT_VERSION=$(kubescape version 2> /dev/null | awk '/current version/ { sub("^v", "", $5); print $5 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  _VERSION=$(jq -r '."kubescape/kubescape"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "kubescape ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  curl -o $INSTALL_DIR/kubescape.deb -fsSL https://github.com/kubescape/kubescape/releases/download/v${_VERSION}/kubescape_${_VERSION}_linux_$(dpkg --print-architecture).deb || return
+  sudo dpkg -i $INSTALL_DIR/kubescape.deb
 }
