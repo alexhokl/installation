@@ -26,6 +26,7 @@ update_all() {
   install_mermaid_ascii
   install_alejandra
   install_runme
+  $HOME/git/installation/uv_tools_install.sh
 }
 
 install_all() {
@@ -43,6 +44,7 @@ install_all() {
   install_mermaid_ascii
   install_alejandra
   install_runme
+  $HOME/git/installation/uv_tools_install.sh
 }
 
 # Azure Data Studio was retired in Feb 2026

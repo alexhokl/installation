@@ -6,9 +6,12 @@ _TOOLS=(
   "posting --python 3.12"
   "llm"
   "litert-lm"
-  "mlx-lm"
-  "mlx-vlm"
 )
+# MLX targets Apple silicon; on Linux mlx-lm and mlx-vlm install without a
+# backend unless a [cpu] or [cuda] extra is chosen, so they are macOS only
+if [ "$(uname -s)" == "Darwin" ]; then
+  _TOOLS+=("mlx-lm" "mlx-vlm")
+fi
 # "mlx-audio --prerelease=allow"
 
 INSTALL_DIR=$(mktemp -d)

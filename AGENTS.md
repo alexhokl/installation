@@ -35,7 +35,7 @@ installation/
 ├── npx_skills                # Agent skills installed via `npx skills add`
 ├── gcloud_components         # gcloud SDK components
 ├── luarock_modules           # LuaRocks modules (not read by any script)
-├── uv_tools_install.sh       # uv tool installations (called from mac/functions)
+├── uv_tools_install.sh       # uv tool installations (called from each platform's functions)
 ├── atuin_mcp_install.sh      # Registers the atuin MCP server with claude and opencode
 ├── mac/                      # macOS-specific scripts and package lists
 │   ├── setup_initial.sh      # First-run: Xcode CLI tools + Homebrew
