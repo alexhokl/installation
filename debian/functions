@@ -80,7 +80,6 @@ install_all() {
   install_ruby
   install_gh
   install_go_packages
-  install_bb_pr
   install_fzf
   install_atuin
   install_krew
@@ -250,13 +249,6 @@ install_nuget() {
   LOCAL_BIN=/usr/local/bin
 
   sudo curl -o $LOCAL_BIN/nuget.exe -sS https://dist.nuget.org/win-x86-commandline/latest/nuget.exe
-}
-
-install_bb_pr() {
-  BASH_COMPLETION_DIR=/etc/bash_completion.d
-
-  go install github.com/alexhokl/go-bb-pr@master
-  go-bb-pr completion bash | sudo tee $BASH_COMPLETION_DIR/go-bb-pr-completion.bash
 }
 
 install_gh() {

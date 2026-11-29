@@ -125,12 +125,10 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	ufw \
 	unixodbc-dev \
 	unzip \
-	vim \
 	webp \
 	wget \
 	xclip \
 	xdotool \
-	yarn \
 	yubikey-manager \
 	zip \
 	zlib1g-dev
