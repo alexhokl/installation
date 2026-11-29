@@ -44,6 +44,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	kcat \
 	kubectl \
 	kubectx \
+	lcov \
 	lib32stdc++6 \
 	libapparmor-dev \
 	libasound2-dev \

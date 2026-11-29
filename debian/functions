@@ -32,6 +32,7 @@ update_all() {
   install_signal_cli
   install_kubescape
   install_sass
+  install_llama_cpp
 }
 
 install_all() {
@@ -80,6 +81,7 @@ install_all() {
   install_signal_cli
   install_kubescape
   install_sass
+  install_llama_cpp
 }
 
 install_ruby() {
@@ -498,4 +500,39 @@ install_sass() {
   fi
   sudo tar xzf $INSTALL_DIR/dart-sass.tar.gz -C /opt
   sudo ln -sf $INSTALL_PATH/sass $LOCAL_BIN/sass
+}
+
+install_llama_cpp() {
+  # builds are published per commit as pre-releases tagged b<build>; the
+  # "latest" release has no binaries, so the newest tag is looked up here
+  _VERSION=$(curl -fsSL "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=1" | jq -r '.[0].tag_name')
+  if [ -z "$_VERSION" ] || [ "$_VERSION" == "null" ]; then
+    echo "Unable to determine the latest llama.cpp build; skipping llama.cpp installation."
+    return
+  fi
+
+  CURRENT_VERSION=
+  if [[ -n "$(which llama-cli)" ]]; then
+    CURRENT_VERSION=b$(llama-cli --version 2>&1 | sed -n 's/.*(build \([0-9]*\).*/\1/p')
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "llama.cpp ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  INSTALL_PATH=/opt/llama.cpp
+  _ARCH=$(uname -m | sed -e 's/x86_64/x64/' -e 's/aarch64/arm64/')
+
+  # CPU build; binaries find their shared libraries next to them ($ORIGIN)
+  curl -o $INSTALL_DIR/llama.tar.gz -fsSL https://github.com/ggml-org/llama.cpp/releases/download/${_VERSION}/llama-${_VERSION}-bin-ubuntu-${_ARCH}.tar.gz || return
+  tar xzf $INSTALL_DIR/llama.tar.gz -C $INSTALL_DIR/
+  if [ -d "$INSTALL_PATH" ]; then
+    sudo rm -rf $INSTALL_PATH
+  fi
+  sudo /bin/mv $INSTALL_DIR/llama-${_VERSION} $INSTALL_PATH
+  for _BIN in $INSTALL_PATH/llama*; do
+    sudo ln -sf $_BIN $LOCAL_BIN/
+  done
 }

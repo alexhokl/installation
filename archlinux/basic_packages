@@ -62,11 +62,13 @@ kompose
 krew
 kubectl
 kubectx
+lcov
 libnm
 librdkafka
 libtool
 libwebp
 libyaml
+llama-cpp
 lolcat
 lsb-release
 luarocks
