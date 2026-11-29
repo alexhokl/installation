@@ -454,3 +454,26 @@ install_alejandra() {
   chmod +x $INSTALL_DIR/alejandra
   sudo /bin/mv -f $INSTALL_DIR/alejandra $LOCAL_BIN/
 }
+
+# Linux only; macOS installs runme from Homebrew, and the AUR package is out of date
+install_runme() {
+  CURRENT_VERSION=
+  if [[ -n "$(which runme)" ]]; then
+    CURRENT_VERSION=$(runme --version | awk '{ print $3 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."runmedev/runme"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "runme ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # release assets are named x86_64 and arm64
+  _ARCH=$(uname -m | sed -e 's/aarch64/arm64/')
+  curl -o $INSTALL_DIR/runme.tar.gz -fsSL https://github.com/runmedev/runme/releases/download/v${_VERSION}/runme_linux_${_ARCH}.tar.gz || return
+  tar xzf $INSTALL_DIR/runme.tar.gz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/runme $LOCAL_BIN/
+}

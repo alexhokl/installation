@@ -25,6 +25,7 @@ update_all() {
   install_hugo
   install_mermaid_ascii
   install_alejandra
+  install_runme
 }
 
 install_all() {
@@ -41,6 +42,7 @@ install_all() {
   $HOME/git/installation/atuin_mcp_install.sh
   install_mermaid_ascii
   install_alejandra
+  install_runme
 }
 
 # Azure Data Studio was retired in Feb 2026

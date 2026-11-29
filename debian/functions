@@ -27,6 +27,7 @@ update_all() {
   update_protobuf_flutter
   install_mermaid_ascii
   install_alejandra
+  install_runme
   install_biome
   install_golangci_lint
   install_signal_cli
@@ -78,6 +79,7 @@ install_all() {
   $HOME/git/installation/atuin_mcp_install.sh
   install_mermaid_ascii
   install_alejandra
+  install_runme
   install_biome
   install_golangci_lint
   install_signal_cli
