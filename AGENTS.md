@@ -217,6 +217,27 @@ a leftover from running `n` without `N_PREFIX` and is not kept up to date.
 
 ## Conventions When Adding New Tools
 
+Every new tool or application targets all three platforms (macOS, Arch Linux,
+Debian), best effort. Before editing, look up how each platform can install
+it, taking the first source that works:
+
+- **Shared list** (`go_packages`, `cargo_packages`, `npm-list.txt`,
+  `uv_tools_install.sh`, …) — one entry covers all three platforms.
+- **macOS**: Homebrew core formula or cask; a third-party tap only when core
+  lacks it, and the tap then goes in `mac/brew_trusted_taps`.
+- **Arch**: official repository (`basic_packages`, or `ui_packages` for GUI
+  apps), then the AUR (`aur_packages`, preferring a maintained `-bin`
+  package).
+- **Debian**: Debian stable via `apt` (`basic_packages.sh`, or
+  `ui_packages.sh` for GUI apps), then a vendor apt repository added in
+  `debian/setup.sh`, then a pinned GitHub release installed by a function in
+  `debian/functions`.
+
+Done when each platform either installs the tool or has a recorded reason it
+cannot (no Linux build, Apple-silicon only, and so on), kept in the
+"Platform differences" section of `README.md`, which also lists anything that
+stays on fewer than three platforms.
+
 1. **Pin the version** in `versions_on_github.json` using the
    `"owner/repo": "x.y.z"` format. Run `./print_latest_versions.sh` to
    populate the initial value.
