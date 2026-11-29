@@ -1,12 +1,7 @@
-FairwindsOps/tap/pluto
-FairwindsOps/tap/rbac-lookup
-agavra/tap/tuicr
 age
 alejandra
-anchordotdev/tap/anchor
 android-platform-tools
 asciinema
-asdf
 awscli
 bash
 bash-completion@2
@@ -14,7 +9,6 @@ bat
 biome
 bitwarden
 bruno
-bschaatsbergen/dnsee/dnsee
 caddy
 calibre
 charmbracelet/tap/wishlist
@@ -23,11 +17,9 @@ cmake
 code-server
 coreutils
 curl
-d2
 derailed/k9s/k9s
 derailed/popeye/popeye
 displayplacer
-docker-slim
 dotnet-sdk@10
 duf
 exiftool
@@ -51,9 +43,7 @@ gum
 handbrake
 hashicorp/tap/terraform
 helm
-hermes-agent
 hexyl
-hunk
 imagemagick
 inetutils
 jfryy/tap/qq
@@ -78,9 +68,7 @@ neovim
 ocaml
 opam
 openapi-generator
-openspec
 openssl
-pi-coding-agent
 pigz
 pinentry-mac
 pipx
@@ -97,7 +85,6 @@ sc-im
 signal-cli
 smallstep/smallstep/step
 socat
-spotify_player
 sqlcmd
 sst/tap/opencode
 stateful/tap/runme
@@ -108,12 +95,8 @@ trurl
 typst
 uv
 vhs
-vmware-tanzu/carvel/ytt
 watchman
 webp
-yj
 ykman
-yq
 yt-dlp
 zig
-zns

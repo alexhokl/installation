@@ -432,3 +432,25 @@ update_protobuf_flutter() {
 install_claude_code() {
   curl -fsSL https://claude.ai/install.sh | bash
 }
+
+# Linux only; macOS installs alejandra from Homebrew
+install_alejandra() {
+  CURRENT_VERSION=
+  if [[ -n "$(which alejandra)" ]]; then
+    CURRENT_VERSION=$(alejandra --version | awk '{ print $2 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."kamadorueda/alejandra"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "alejandra ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # release assets are named after the machine type (x86_64, aarch64)
+  curl -o $INSTALL_DIR/alejandra -fsSL https://github.com/kamadorueda/alejandra/releases/download/${_VERSION}/alejandra-$(uname -m)-unknown-linux-musl || return
+  chmod +x $INSTALL_DIR/alejandra
+  sudo /bin/mv -f $INSTALL_DIR/alejandra $LOCAL_BIN/
+}

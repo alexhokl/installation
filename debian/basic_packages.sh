@@ -8,6 +8,7 @@ sudo apt install -y libodbcinst2
 
 sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	age \
+	android-sdk-platform-tools \
 	asciinema \
 	autoconf \
 	automake \
@@ -40,15 +41,19 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	jq \
 	kcat \
 	kubectl \
+	kubectx \
 	lib32stdc++6 \
 	libapparmor-dev \
+	libasound2-dev \
 	libc6-dev \
 	libcurl4-openssl-dev \
+	libdbus-1-dev \
 	libdbusmenu-gtk3-4 \
 	liberror-perl \
 	libexpat1-dev \
 	libffi-dev \
 	libgdbm-dev \
+	libimage-exiftool-perl \
 	libltdl-dev \
 	libncurses-dev \
 	libnss3-dev \
@@ -70,6 +75,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	lynx \
 	make \
 	myrepos \
+	neomutt \
 	neovim \
 	net-tools \
 	network-manager \
@@ -103,6 +109,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	xclip \
 	xdotool \
 	yarn \
+	yubikey-manager \
 	zip \
 	zlib1g-dev
 

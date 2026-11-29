@@ -26,6 +26,10 @@ update_all() {
   install_hugo
   update_protobuf_flutter
   install_mermaid_ascii
+  install_alejandra
+  install_biome
+  install_golangci_lint
+  install_signal_cli
 }
 
 install_all() {
@@ -68,6 +72,10 @@ install_all() {
   install_npx_skills
   $HOME/git/installation/atuin_mcp_install.sh
   install_mermaid_ascii
+  install_alejandra
+  install_biome
+  install_golangci_lint
+  install_signal_cli
 }
 
 install_ruby() {
@@ -378,4 +386,68 @@ install_gems() {
 
 install_icdiff() {
   pip install --user git+https://github.com/jeffkaufman/icdiff.git
+}
+
+install_biome() {
+  CURRENT_VERSION=
+  if [[ -n "$(which biome)" ]]; then
+    CURRENT_VERSION=$(biome --version | awk '{ print $2 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."biomejs/biome"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "biome ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # release tags are "@biomejs/biome@<version>" (URL-encoded); assets use x64/arm64
+  _ARCH=$(uname -m | sed -e 's/x86_64/x64/' -e 's/aarch64/arm64/')
+  curl -o $INSTALL_DIR/biome -fsSL "https://github.com/biomejs/biome/releases/download/%40biomejs%2Fbiome%40${_VERSION}/biome-linux-${_ARCH}" || return
+  chmod +x $INSTALL_DIR/biome
+  sudo /bin/mv -f $INSTALL_DIR/biome $LOCAL_BIN/
+}
+
+install_golangci_lint() {
+  CURRENT_VERSION=
+  if [[ -n "$(which golangci-lint)" ]]; then
+    CURRENT_VERSION=$(golangci-lint --version | awk '{ print $4 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."golangci/golangci-lint"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "golangci-lint ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  _NAME=golangci-lint-${_VERSION}-linux-$(dpkg --print-architecture)
+  curl -o $INSTALL_DIR/golangci-lint.tar.gz -fsSL https://github.com/golangci/golangci-lint/releases/download/v${_VERSION}/${_NAME}.tar.gz || return
+  tar xzf $INSTALL_DIR/golangci-lint.tar.gz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/${_NAME}/golangci-lint $LOCAL_BIN/
+}
+
+install_signal_cli() {
+  CURRENT_VERSION=
+  if [[ -n "$(which signal-cli)" ]]; then
+    CURRENT_VERSION=$(signal-cli --version | awk '{ print $2 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."AsamK/signal-cli"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "signal-cli ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # the native build needs no Java runtime; it is published for x86_64 only
+  curl -o $INSTALL_DIR/signal-cli.tar.gz -fsSL https://github.com/AsamK/signal-cli/releases/download/v${_VERSION}/signal-cli-${_VERSION}-Linux-native.tar.gz || return
+  tar xzf $INSTALL_DIR/signal-cli.tar.gz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/signal-cli $LOCAL_BIN/
 }

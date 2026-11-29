@@ -50,6 +50,8 @@ for _repo in $(jq -r 'keys[]' versions_on_github.json); do
     continue
   fi
   _version=${_v1#v}
+  # scoped package tags such as "@biomejs/biome@2.6.9" keep only the version
+  _version=${_version##*@}
   TEMP_FILE_NEW=$(mktemp)
   jq --arg repo "$_repo" --arg ver "$_version" '.[$repo] = $ver' "$TEMP_FILE" > "$TEMP_FILE_NEW"
   /bin/mv -f "$TEMP_FILE_NEW" "$TEMP_FILE"

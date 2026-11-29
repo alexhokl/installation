@@ -1,4 +1,6 @@
 age
+alsa-lib
+android-tools
 aspnet-runtime
 atuin
 autoconf
@@ -6,6 +8,7 @@ automake
 aws-cli-v2
 bash-completion
 bat
+biome
 bison
 blueman
 bluez
@@ -40,6 +43,7 @@ gke-gcloud-auth-plugin
 glow
 gnupg
 go
+golangci-lint
 google-cloud-cli
 gum
 helm
@@ -54,6 +58,7 @@ kdiff3
 kompose
 krew
 kubectl
+kubectx
 libnm
 librdkafka
 libtool
@@ -66,6 +71,7 @@ lynx
 make
 myrepos
 ncurses
+neomutt
 neovim
 net-tools
 networkmanager
@@ -81,6 +87,7 @@ openssh
 openvpn
 ovmf
 peek
+perl-image-exiftool
 pigz
 pkg-config
 popeye
@@ -120,6 +127,7 @@ wget
 wireshark-cli
 xclip
 xdotool
+yubikey-manager
 zig
 zip
 zlib

@@ -63,3 +63,9 @@ google.golang.org/protobuf/cmd/protoc-gen-go@latest
 honnef.co/go/tools/cmd/staticcheck@master
 mvdan.cc/gofumpt@latest
 github.com/fullstorydev/grpcurl/cmd/grpcurl@latest
+github.com/fairwindsops/rbac-lookup@latest
+github.com/znscli/zns@latest
+carvel.dev/ytt/cmd/ytt@latest
+github.com/sclevine/yj/v5@latest
+github.com/mikefarah/yq/v4@latest
+github.com/d2lang/d2@latest
