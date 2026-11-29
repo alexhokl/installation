@@ -36,6 +36,7 @@ update_all() {
   install_llama_cpp
   install_openapi_generator
   install_ruff
+  install_stylua
 }
 
 install_all() {
@@ -88,6 +89,7 @@ install_all() {
   install_llama_cpp
   install_openapi_generator
   install_ruff
+  install_stylua
 }
 
 install_ruby() {
@@ -588,4 +590,26 @@ install_ruff() {
   curl -o $INSTALL_DIR/ruff.tar.gz -fsSL https://github.com/astral-sh/ruff/releases/download/${_VERSION}/${_NAME}.tar.gz || return
   tar xzf $INSTALL_DIR/ruff.tar.gz -C $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/${_NAME}/ruff $LOCAL_BIN/
+}
+
+install_stylua() {
+  CURRENT_VERSION=
+  if [[ -n "$(which stylua)" ]]; then
+    CURRENT_VERSION=$(stylua --version | awk '{ print $2 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."JohnnyMorganz/StyLua"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "stylua ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # static (musl) build; Debian has no stylua package
+  curl -o $INSTALL_DIR/stylua.zip -fsSL https://github.com/JohnnyMorganz/StyLua/releases/download/v${_VERSION}/stylua-linux-$(uname -m)-musl.zip || return
+  unzip -q $INSTALL_DIR/stylua.zip -d $INSTALL_DIR/
+  chmod +x $INSTALL_DIR/stylua
+  sudo /bin/mv -f $INSTALL_DIR/stylua $LOCAL_BIN/
 }

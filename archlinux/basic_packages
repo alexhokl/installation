@@ -119,6 +119,7 @@ speedtest-cli
 sshfs
 step-cli
 strace
+stylua
 tailscale
 terraform
 the_silver_searcher

@@ -107,6 +107,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	tshark \
 	ufw \
 	unixodbc-dev \
+	unzip \
 	vim \
 	webp \
 	wget \

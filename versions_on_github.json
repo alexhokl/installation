@@ -11,5 +11,6 @@
   "sass/dart-sass": "1.108.2",
   "OpenAPITools/openapi-generator": "7.28.0",
   "astral-sh/ruff": "0.17.6",
-  "runmedev/runme": "3.17.8"
+  "runmedev/runme": "3.17.8",
+  "JohnnyMorganz/StyLua": "2.6.0"
 }
