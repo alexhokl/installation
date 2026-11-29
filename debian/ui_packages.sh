@@ -6,6 +6,8 @@ sudo ACCEPT_EULA=Y apt install -y \
 		code \
 		darktable \
 		feh \
+		flameshot \
+		fonts-noto-cjk \
 		freerdp3-x11 \
 		google-chrome-stable \
 		handbrake \

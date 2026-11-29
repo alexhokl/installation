@@ -44,6 +44,19 @@ update_all() {
   install_ghostty
   install_ollama
   install_zed
+  install_awscli
+  install_opam_packages
+  install_k9s
+  install_popeye
+  install_bruno
+  install_kompose
+  install_sampler
+  install_step
+  install_typst
+  install_sqlcmd
+  install_opencode
+  install_vhs
+  install_zig
 }
 
 install_all() {
@@ -104,6 +117,19 @@ install_all() {
   install_ghostty
   install_ollama
   install_zed
+  install_awscli
+  install_opam_packages
+  install_k9s
+  install_popeye
+  install_bruno
+  install_kompose
+  install_sampler
+  install_step
+  install_typst
+  install_sqlcmd
+  install_opencode
+  install_vhs
+  install_zig
 }
 
 install_ruby() {
@@ -757,4 +783,247 @@ install_zed() {
   # the launcher entry runs the zed command on PATH and uses the zed icon
   sudo cp -f $INSTALL_PATH/share/applications/dev.zed.Zed.desktop /usr/share/applications/
   sudo cp -rf $INSTALL_PATH/share/icons/hicolor/. /usr/share/icons/hicolor/
+}
+
+install_opam_packages() {
+  opam update
+  cat $HOME/git/installation/opam_packages | xargs -n 1 opam install -y
+}
+
+# installs a pinned .deb from a GitHub release; $1 is the package name,
+# $2 the owner/repo key in versions_on_github.json and $3 the asset name
+# with VERSION and ARCH placeholders
+install_github_deb() {
+  _PACKAGE=$1
+  _VERSION=$(jq -r ".\"$2\"" $HOME/git/installation/versions_on_github.json)
+  CURRENT_VERSION=$(dpkg-query -W -f='${Version}' $_PACKAGE 2> /dev/null || true)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "$_PACKAGE ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  _ASSET=$(echo "$3" | sed -e "s/VERSION/${_VERSION}/g" -e "s/ARCH/$(dpkg --print-architecture)/g")
+  curl -o $INSTALL_DIR/$_PACKAGE.deb -fsSL https://github.com/$2/releases/download/v${_VERSION}/${_ASSET} || return
+  sudo apt install -y $INSTALL_DIR/$_PACKAGE.deb
+}
+
+install_k9s() {
+  install_github_deb k9s derailed/k9s k9s_linux_ARCH.deb
+}
+
+install_popeye() {
+  install_github_deb popeye derailed/popeye popeye_linux_ARCH.deb
+}
+
+install_bruno() {
+  install_github_deb bruno usebruno/bruno bruno_VERSION_ARCH_linux.deb
+}
+
+install_kompose() {
+  CURRENT_VERSION=
+  if [[ -n "$(which kompose)" ]]; then
+    CURRENT_VERSION=$(kompose version | awk '{ print $1 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."kubernetes/kompose"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "kompose ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  curl -o $INSTALL_DIR/kompose -fsSL https://github.com/kubernetes/kompose/releases/download/v${_VERSION}/kompose-linux-$(dpkg --print-architecture) || return
+  chmod +x $INSTALL_DIR/kompose
+  sudo /bin/mv -f $INSTALL_DIR/kompose $LOCAL_BIN/
+}
+
+install_sampler() {
+  CURRENT_VERSION=
+  if [[ -n "$(which sampler)" ]]; then
+    # sampler prints its version to stderr
+    CURRENT_VERSION=$(sampler --version 2>&1)
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."sqshq/sampler"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "sampler ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # published for x86_64 only
+  curl -o $INSTALL_DIR/sampler -fsSL https://github.com/sqshq/sampler/releases/download/v${_VERSION}/sampler-${_VERSION}-linux-amd64 || return
+  chmod +x $INSTALL_DIR/sampler
+  sudo /bin/mv -f $INSTALL_DIR/sampler $LOCAL_BIN/
+}
+
+install_step() {
+  CURRENT_VERSION=
+  if [[ -n "$(which step)" ]]; then
+    CURRENT_VERSION=$(step version | awk -F '[/ ]' 'NR == 1 { print $3 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."smallstep/cli"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "step ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  curl -o $INSTALL_DIR/step.tar.gz -fsSL https://github.com/smallstep/cli/releases/download/v${_VERSION}/step_linux_${_VERSION}_$(dpkg --print-architecture).tar.gz || return
+  tar xzf $INSTALL_DIR/step.tar.gz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/step_${_VERSION}/bin/step $LOCAL_BIN/
+}
+
+install_typst() {
+  CURRENT_VERSION=
+  if [[ -n "$(which typst)" ]]; then
+    CURRENT_VERSION=$(typst --version | awk '{ print $2 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."typst/typst"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "typst ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  _NAME=typst-$(uname -m)-unknown-linux-musl
+  curl -o $INSTALL_DIR/typst.tar.xz -fsSL https://github.com/typst/typst/releases/download/v${_VERSION}/${_NAME}.tar.xz || return
+  tar xJf $INSTALL_DIR/typst.tar.xz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/${_NAME}/typst $LOCAL_BIN/
+}
+
+install_sqlcmd() {
+  CURRENT_VERSION=
+  if [[ -n "$(which sqlcmd)" ]]; then
+    CURRENT_VERSION=$(sqlcmd --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."microsoft/go-sqlcmd"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "sqlcmd ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # go-sqlcmd, the same sqlcmd as Homebrew's and Arch's go-sqlcmd
+  curl -o $INSTALL_DIR/sqlcmd.tar.bz2 -fsSL https://github.com/microsoft/go-sqlcmd/releases/download/v${_VERSION}/sqlcmd-linux-$(dpkg --print-architecture).tar.bz2 || return
+  tar xjf $INSTALL_DIR/sqlcmd.tar.bz2 -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/sqlcmd $LOCAL_BIN/
+}
+
+install_opencode() {
+  # the "latest" release of anomalyco/opencode points at an old 1.x build, so
+  # the newest release is looked up here instead of being pinned
+  _VERSION=$(curl -fsSL "https://api.github.com/repos/anomalyco/opencode/releases?per_page=1" | jq -r '.[0].tag_name')
+  if [ -z "$_VERSION" ] || [ "$_VERSION" == "null" ]; then
+    echo "Unable to determine the latest opencode release; skipping opencode installation."
+    return
+  fi
+
+  CURRENT_VERSION=
+  if [[ -n "$(which opencode)" ]]; then
+    CURRENT_VERSION=$(opencode --version | awk '{ print $2 }')
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "opencode ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _ARCH=$(uname -m | sed -e 's/x86_64/x64/' -e 's/aarch64/arm64/')
+  curl -o $INSTALL_DIR/opencode.tar.gz -fsSL https://github.com/anomalyco/opencode/releases/download/${_VERSION}/opencode-linux-${_ARCH}.tar.gz || return
+  tar xzf $INSTALL_DIR/opencode.tar.gz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/opencode $LOCAL_BIN/
+}
+
+install_ttyd() {
+  CURRENT_VERSION=
+  if [[ -n "$(which ttyd)" ]]; then
+    CURRENT_VERSION=$(ttyd --version | awk '{ sub("-.*", "", $3); print $3 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."tsl0922/ttyd"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "ttyd ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # vhs records terminals through ttyd, which Debian stable does not package
+  curl -o $INSTALL_DIR/ttyd -fsSL https://github.com/tsl0922/ttyd/releases/download/${_VERSION}/ttyd.$(uname -m) || return
+  chmod +x $INSTALL_DIR/ttyd
+  sudo /bin/mv -f $INSTALL_DIR/ttyd $LOCAL_BIN/
+}
+
+install_vhs() {
+  install_ttyd
+
+  CURRENT_VERSION=
+  if [[ -n "$(which vhs)" ]]; then
+    CURRENT_VERSION=$(vhs --version | awk '{ print $3 }')
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."charmbracelet/vhs"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "vhs ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  _NAME=vhs_${_VERSION}_Linux_$(uname -m | sed -e 's/aarch64/arm64/')
+  curl -o $INSTALL_DIR/vhs.tar.gz -fsSL https://github.com/charmbracelet/vhs/releases/download/v${_VERSION}/${_NAME}.tar.gz || return
+  tar xzf $INSTALL_DIR/vhs.tar.gz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/${_NAME}/vhs $LOCAL_BIN/
+}
+
+install_zig() {
+  # Zig is released on ziglang.org (its GitHub mirror is no longer updated), so
+  # the newest release is looked up from its download index
+  _INDEX=$(curl -fsSL https://ziglang.org/download/index.json)
+  _VERSION=$(echo "$_INDEX" | jq -r 'to_entries | map(select(.key != "master")) | .[0].key')
+  _URL=$(echo "$_INDEX" | jq -r --arg v "$_VERSION" --arg a "$(uname -m)-linux" '.[$v][$a].tarball')
+  if [ -z "$_VERSION" ] || [ "$_URL" == "null" ]; then
+    echo "Unable to determine the latest Zig release; skipping Zig installation."
+    return
+  fi
+
+  CURRENT_VERSION=
+  if [[ -n "$(which zig)" ]]; then
+    CURRENT_VERSION=$(zig version)
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "zig ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  INSTALL_PATH=/opt/zig
+  curl -o $INSTALL_DIR/zig.tar.xz -fsSL $_URL || return
+  tar xJf $INSTALL_DIR/zig.tar.xz -C $INSTALL_DIR/
+  if [ -d "$INSTALL_PATH" ]; then
+    sudo rm -rf $INSTALL_PATH
+  fi
+  # zig finds its standard library next to the binary, so the folder is kept whole
+  sudo /bin/mv $INSTALL_DIR/zig-$(uname -m)-linux-${_VERSION} $INSTALL_PATH
+  sudo ln -sf $INSTALL_PATH/zig $LOCAL_BIN/zig
 }

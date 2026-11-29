@@ -71,6 +71,10 @@ sudo dpkg -i $INSTALL_DIR/protonvpn-repo.deb
 curl -fsSL https://www.pgadmin.org/static/packages_pgadmin_org.pub | gpg --dearmor | sudo tee /usr/share/keyrings/packages-pgadmin-org.gpg > /dev/null
 echo "deb [signed-by=/usr/share/keyrings/packages-pgadmin-org.gpg] https://ftp.postgresql.org/pub/pgadmin/pgadmin4/apt/${DISTRIBUTION_RELEASE} pgadmin4 main" | sudo tee $SOURCE_LIST_DIR/pgadmin4.list
 
+# hashicorp (terraform)
+curl -fsSL https://apt.releases.hashicorp.com/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/hashicorp-archive-keyring.gpg > /dev/null
+echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com ${DISTRIBUTION_RELEASE} main" | sudo tee $SOURCE_LIST_DIR/hashicorp.list
+
 # helm
 # baltocdn.com no longer serves the helm repository
 curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey | gpg --dearmor | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
@@ -118,6 +122,7 @@ if [ "$IS_CROSTINI" != "true" ]; then
 	sudo snap install barrier
 	sudo snap install helm --classic
 	sudo snap install kontena-lens --classic
+	sudo snap install slack
 fi
 
 mkdir -p $HOME/git
@@ -138,6 +143,9 @@ install_all
 sudo update-alternatives --install /usr/bin/vi vi "$(which nvim)" 60
 sudo update-alternatives --install /usr/bin/vim vim "$(which nvim)" 60
 sudo update-alternatives --install /usr/bin/editor editor "$(which nvim)" 60
+
+# Debian installs bat as batcat to avoid a name clash
+sudo ln -sf /usr/bin/batcat /usr/local/bin/bat
 
 sudo apt --fix-broken install -y
 

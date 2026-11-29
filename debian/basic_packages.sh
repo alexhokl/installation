@@ -13,8 +13,10 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	autoconf \
 	automake \
 	bash-completion \
+	bat \
 	bison \
 	build-essential \
+	caddy \
 	calcurse \
 	cmake \
 	containerd.io \
@@ -33,11 +35,14 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	gcc \
 	gettext \
 	git \
+	glow \
 	gnupg-agent \
 	gnupg2 \
 	google-cloud-cli \
 	graphviz \
+	gum \
 	helm \
+	hexyl \
 	hopenpgp-tools \
 	imagemagick \
 	indent \
@@ -76,6 +81,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	libyaml-dev \
 	libzip-dev \
 	locales \
+	luarocks \
 	lynx \
 	make \
 	myrepos \
@@ -85,23 +91,31 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	network-manager \
 	network-manager-l2tp \
 	nnn \
+	ocaml \
+	opam \
 	openssh-server \
 	ovmf \
+	pigz \
 	pkg-config \
 	postgresql-client \
 	postgresql-client-common \
 	powershell \
 	printer-driver-cups-pdf \
+	protobuf-compiler \
 	rclone \
+	redis-server \
+	redis-tools \
 	sane \
 	sane-utils \
 	scdaemon \
 	silversearcher-ag \
 	snapd \
+	socat \
 	ssh \
 	sshfs \
 	strace \
 	tailscale \
+	terraform \
 	tmux \
 	tree \
 	trurl \
