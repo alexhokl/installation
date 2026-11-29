@@ -110,7 +110,6 @@ install_pipx_packages() {
 
   # wanted packages: <venv> <package>; injected packages follow their venv
   grep -v '^$' "$_PIPX_PACKAGES_FILE" | awk '{ print $1, $1 }' > "$INSTALL_DIR/wanted"
-  echo "mdformat mdformat-gfm" >> "$INSTALL_DIR/wanted"
 
   # fetch the PyPI entries of all wanted packages in parallel
   awk '{ print $2 }' "$INSTALL_DIR/wanted" \
