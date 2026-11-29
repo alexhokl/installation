@@ -1,6 +1,5 @@
 grunt-cli
 gulp
-n
 typescript
 next-update
 rxjs-tslint
