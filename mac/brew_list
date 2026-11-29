@@ -79,6 +79,7 @@ redis
 ripgrep
 ruby
 ruff
+runme
 sampler
 sass/sass/sass
 sc-im
@@ -87,7 +88,6 @@ smallstep/smallstep/step
 socat
 sqlcmd
 sst/tap/opencode
-stateful/tap/runme
 stylua
 taplo
 tmux
