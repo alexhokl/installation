@@ -18,6 +18,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	calcurse \
 	cmake \
 	containerd.io \
+	default-jre-headless \
 	dkms \
 	dnsutils \
 	docker-ce \

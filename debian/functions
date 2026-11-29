@@ -33,6 +33,7 @@ update_all() {
   install_kubescape
   install_sass
   install_llama_cpp
+  install_openapi_generator
 }
 
 install_all() {
@@ -82,6 +83,7 @@ install_all() {
   install_kubescape
   install_sass
   install_llama_cpp
+  install_openapi_generator
 }
 
 install_ruby() {
@@ -535,4 +537,29 @@ install_llama_cpp() {
   for _BIN in $INSTALL_PATH/llama*; do
     sudo ln -sf $_BIN $LOCAL_BIN/
   done
+}
+
+install_openapi_generator() {
+  CURRENT_VERSION=
+  if [[ -n "$(which openapi-generator)" ]]; then
+    CURRENT_VERSION=$(openapi-generator version)
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  LOCAL_BIN=/usr/local/bin
+  INSTALL_PATH=/opt/openapi-generator
+  _VERSION=$(jq -r '."OpenAPITools/openapi-generator"' $HOME/git/installation/versions_on_github.json)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "openapi-generator ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  # the CLI is a Java jar published on Maven Central; a wrapper script runs it
+  curl -o $INSTALL_DIR/openapi-generator-cli.jar -fsSL https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/${_VERSION}/openapi-generator-cli-${_VERSION}.jar || return
+  sudo mkdir -p $INSTALL_PATH
+  sudo /bin/mv -f $INSTALL_DIR/openapi-generator-cli.jar $INSTALL_PATH/
+  printf '#!/bin/bash\nexec java -jar %s/openapi-generator-cli.jar "$@"\n' $INSTALL_PATH > $INSTALL_DIR/openapi-generator
+  chmod +x $INSTALL_DIR/openapi-generator
+  sudo /bin/mv -f $INSTALL_DIR/openapi-generator $LOCAL_BIN/
 }
