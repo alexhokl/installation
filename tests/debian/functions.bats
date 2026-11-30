@@ -36,10 +36,6 @@ load helpers
   check_installed install_icdiff icdiff
 }
 
-@test "install_speedtest" {
-  check_installed install_speedtest speedtest
-}
-
 @test "install_nuget" {
   check_installed install_nuget /usr/local/bin/nuget.exe
 }

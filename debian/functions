@@ -69,7 +69,6 @@ install_all() {
   install_icdiff
   # misc.j3ss.co no longer resolves
   # install_have
-  install_speedtest
   install_nuget
   install_sc_im
   install_vscode_extensions
@@ -248,13 +247,6 @@ install_azure_data_studio() {
 #   sudo curl -o $LOCAL_BIN/have -sSL https://misc.j3ss.co/binaries/have
 #   sudo chmod a+x $LOCAL_BIN/have
 # }
-
-install_speedtest() {
-  LOCAL_BIN=/usr/local/bin
-
-  sudo curl -o $LOCAL_BIN/speedtest -sS https://raw.githubusercontent.com/sivel/speedtest-cli/master/speedtest.py
-  sudo chmod a+x $LOCAL_BIN/speedtest
-}
 
 install_nuget() {
   LOCAL_BIN=/usr/local/bin

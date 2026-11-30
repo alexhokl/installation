@@ -113,7 +113,6 @@ sane-airscan
 signal-desktop
 simple-scan
 socat
-speedtest-cli
 sshfs
 step-cli
 strace
