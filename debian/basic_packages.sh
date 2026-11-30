@@ -108,7 +108,6 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	redis-tools \
 	sane-utils \
 	scdaemon \
-	silversearcher-ag \
 	snapd \
 	socat \
 	ssh \

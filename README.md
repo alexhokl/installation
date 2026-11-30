@@ -43,7 +43,7 @@ Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `ma
 
 ### Arch Linux + Debian, not macOS
 
-the_silver_searcher, rclone, sshfs, git-sizer, lolcat, speedtest-cli, nuget, powershell, krew + `krew_list` plugins, calcurse, hopenpgp-tools, indent, darktable, peek, Proton VPN, qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, wireshark CLI (tshark — needed by `termshark` from `go_packages`), Lens (AUR `lens-bin` / snap `kontena-lens`), input-leap/barrier, plus Linux desktop: i3, i3blocks, i3lock, rofi, feh, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
+rclone, sshfs, git-sizer, lolcat, speedtest-cli, nuget, powershell, krew + `krew_list` plugins, calcurse, hopenpgp-tools, indent, darktable, peek, Proton VPN, qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, wireshark CLI (tshark — needed by `termshark` from `go_packages`), Lens (AUR `lens-bin` / snap `kontena-lens`), input-leap/barrier, plus Linux desktop: i3, i3blocks, i3lock, rofi, feh, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
 
 ### macOS + Arch, not Debian
 
