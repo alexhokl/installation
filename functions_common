@@ -295,9 +295,12 @@ install_npx_skills() {
   while read -r _ENTRY; do
     [ -z "$_ENTRY" ] && continue
     _SKILL=${_ENTRY##*@}
+    _WANT=${_ENTRY%@*}
     read -r _SOURCE _COMMIT <<< "$(awk -v n="$_SKILL" '$1 == n { print $2, $3; exit }' "$INSTALL_DIR/installed")"
     _HEAD=$(awk -v n="$_SOURCE" '$1 == n { print $2; exit }' "$INSTALL_DIR/latest")
-    if [ ! -d "$_SKILLS_DIR/$_SKILL" ] || [ -z "$_COMMIT" ] || [ "$_COMMIT" != "$_HEAD" ]; then
+    # a skill moved to another repository in npx_skills is reinstalled from it
+    if [ ! -d "$_SKILLS_DIR/$_SKILL" ] || [ "$_SOURCE" != "$_WANT" ] \
+      || [ -z "$_COMMIT" ] || [ "$_COMMIT" != "$_HEAD" ]; then
       echo "$_ENTRY" >> "$INSTALL_DIR/to_install"
     else
       echo "$_SKILL (${_COMMIT:0:7}) is up-to-date."
