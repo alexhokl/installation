@@ -23,6 +23,7 @@ displayplacer
 dotnet-sdk@10
 duf
 exiftool
+ffmpeg
 font-comic-shanns-mono-nerd-font
 font-departure-mono
 font-open-dyslexic-nerd-font
