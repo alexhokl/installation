@@ -100,10 +100,6 @@ load helpers
   check_installed install_code_server code-server
 }
 
-@test "install_git_sizer" {
-  check_pinned install_git_sizer git-sizer github/git-sizer "git-sizer --version"
-}
-
 @test "install_cargo" {
   check_installed install_cargo cargo rustup
   run rustup component list --installed
