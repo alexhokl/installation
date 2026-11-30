@@ -1,4 +1,4 @@
-gemini-cli-extensions/google-cloud-storage@gcs-security-assessment
+GoogleCloudPlatform/google-cloud-storage-plugin@gcs-security-assessment
 google/skills@bigquery-ai-ml
 google/skills@bigquery-basics
 google/skills@detection-engineering-coverage-evaluation
