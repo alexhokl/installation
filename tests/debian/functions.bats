@@ -138,7 +138,7 @@ load helpers
 }
 
 @test "install_npx_skills" {
-  check_installed install_npx_skills npx
+  check_up_to_date install_npx_skills npx
   while read -r _ENTRY; do
     assert_installed "$HOME/.claude/skills/${_ENTRY##*@}"
   done < "$REPO_DIR/npx_skills"

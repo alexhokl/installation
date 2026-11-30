@@ -10,7 +10,6 @@ update_all() {
   install_cargo_packages
   install_gh_extensions
   install_npx_skills
-  npx skills update -g
   # Azure Data Studio was retired in Feb 2026
   # install_azure_data_studio
   # Conversational Actions (gactions) was shut down in 2023

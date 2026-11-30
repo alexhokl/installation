@@ -262,7 +262,54 @@ update_npm_packages() {
 }
 
 install_npx_skills() {
-  cat $HOME/git/installation/npx_skills | xargs -n 1 npx skills add -y --agent opencode --agent claude-code -g
+  _SKILLS_FILE=$HOME/git/installation/npx_skills
+  _SKILLS_DIR=$HOME/.agents/skills
+  if [ -n "$XDG_STATE_HOME" ]; then
+    _LOCK_FILE=$XDG_STATE_HOME/skills/.skill-lock.json
+  else
+    _LOCK_FILE=$HOME/.agents/.skill-lock.json
+  fi
+  INSTALL_DIR=$(mktemp -d)
+
+  # tracked skills: <skill-name> <source repo> <installed commit>
+  # (npx skills add installs a skill at its source repo's default branch HEAD)
+  if [ -f "$_LOCK_FILE" ]; then
+    jq -r '.skills // {} | to_entries[]
+      | select(.value.sourceType == "github" and .value.commit)
+      | "\(.key) \(.value.source) \(.value.commit)"' \
+      "$_LOCK_FILE" > "$INSTALL_DIR/installed"
+  else
+    : > "$INSTALL_DIR/installed"
+  fi
+
+  # default branch HEAD of each unique source repo ("-" when the lookup failed)
+  cut -d ' ' -f 2 "$INSTALL_DIR/installed" | sort -u \
+    | while read -r _REPO; do
+        [ -z "$_REPO" ] && continue
+        _HEAD=$(git ls-remote "https://github.com/$_REPO.git" HEAD 2> /dev/null | awk '{ print $1 }')
+        echo "$_REPO ${_HEAD:--}"
+      done > "$INSTALL_DIR/latest"
+
+  # install when missing, stale or the HEAD lookup failed
+  : > "$INSTALL_DIR/to_install"
+  while read -r _ENTRY; do
+    [ -z "$_ENTRY" ] && continue
+    _SKILL=${_ENTRY##*@}
+    read -r _SOURCE _COMMIT <<< "$(awk -v n="$_SKILL" '$1 == n { print $2, $3; exit }' "$INSTALL_DIR/installed")"
+    _HEAD=$(awk -v n="$_SOURCE" '$1 == n { print $2; exit }' "$INSTALL_DIR/latest")
+    if [ ! -d "$_SKILLS_DIR/$_SKILL" ] || [ -z "$_COMMIT" ] || [ "$_COMMIT" != "$_HEAD" ]; then
+      echo "$_ENTRY" >> "$INSTALL_DIR/to_install"
+    else
+      echo "$_SKILL (${_COMMIT:0:7}) is up-to-date."
+    fi
+  done < "$_SKILLS_FILE"
+
+  if [ -s "$INSTALL_DIR/to_install" ]; then
+    xargs -n 1 npx skills add -y --agent opencode --agent claude-code -g < "$INSTALL_DIR/to_install"
+  else
+    echo "All skills are up-to-date."
+  fi
+  rm -rf "$INSTALL_DIR"
 }
 
 update_python_packages() {
