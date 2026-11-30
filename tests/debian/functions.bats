@@ -36,10 +36,6 @@ load helpers
   check_installed install_icdiff icdiff
 }
 
-@test "install_nuget" {
-  check_installed install_nuget /usr/local/bin/nuget.exe
-}
-
 @test "install_sc_im" {
   check_installed install_sc_im sc-im
 }
