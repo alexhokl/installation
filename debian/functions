@@ -67,7 +67,6 @@ install_all() {
   # install_flutter
   install_android_studio
   install_icdiff
-  install_lolcat
   # misc.j3ss.co no longer resolves
   # install_have
   install_speedtest
@@ -240,13 +239,6 @@ install_azure_data_studio() {
   curl -o $INSTALL_DIR/azuredatastudio.deb -sSL $LINK
   sudo dpkg -i $INSTALL_DIR/azuredatastudio.deb
   cat $HOME/git/installation/azuredatastudio.extensions | xargs -n 1 /usr/bin/azuredatastudio --force --install-extension
-}
-
-install_lolcat() {
-  LOCAL_BIN=/usr/local/bin
-
-  sudo curl -o $LOCAL_BIN/lolcat -sS https://raw.githubusercontent.com/tehmaze/lolcat/master/lolcat
-  sudo chmod a+x $LOCAL_BIN/lolcat
 }
 
 # misc.j3ss.co no longer resolves

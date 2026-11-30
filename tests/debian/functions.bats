@@ -36,10 +36,6 @@ load helpers
   check_installed install_icdiff icdiff
 }
 
-@test "install_lolcat" {
-  check_installed install_lolcat lolcat
-}
-
 @test "install_speedtest" {
   check_installed install_speedtest speedtest
 }
