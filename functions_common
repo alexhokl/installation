@@ -47,8 +47,9 @@ install_dotnet_tools() {
   # installed global tools: <lowercase package id> <version>
   dotnet tool list -g 2> /dev/null | awk 'NR > 2 { print tolower($1), $2 }' > "$INSTALL_DIR/installed"
 
-  # fetch the NuGet version index of every tool in parallel
-  grep -v '^$' "$_DOTNET_TOOLS_FILE" | tr '[:upper:]' '[:lower:]' \
+  # fetch the NuGet version index of every tool in parallel; an entry is
+  # <package id> or <package id>@<pinned version>
+  grep -v '^$' "$_DOTNET_TOOLS_FILE" | cut -d @ -f 1 | tr '[:upper:]' '[:lower:]' \
     | xargs -P 8 -I {} curl -fsSL "https://api.nuget.org/v3-flatcontainer/{}/index.json" -o "$INSTALL_DIR/nuget/{}"
 
   # install when missing, update when outdated or the lookup failed
@@ -56,10 +57,12 @@ install_dotnet_tools() {
   : > "$INSTALL_DIR/to_update"
   while read -r _TOOL; do
     [ -z "$_TOOL" ] && continue
-    _ID=$(echo "$_TOOL" | tr '[:upper:]' '[:lower:]')
+    _ID=$(echo "${_TOOL%%@*}" | tr '[:upper:]' '[:lower:]')
     _CURRENT_VERSION=$(awk -v n="$_ID" '$1 == n { print $2; exit }' "$INSTALL_DIR/installed")
     _LATEST_VERSION=""
-    if [ -s "$INSTALL_DIR/nuget/$_ID" ]; then
+    if [[ "$_TOOL" == *@* ]]; then
+      _LATEST_VERSION=${_TOOL#*@}
+    elif [ -s "$INSTALL_DIR/nuget/$_ID" ]; then
       _LATEST_VERSION=$(jq -r '[.versions[] | select(contains("-") | not)] | last // empty' "$INSTALL_DIR/nuget/$_ID")
     fi
     if [ -z "$_CURRENT_VERSION" ]; then
@@ -75,7 +78,8 @@ install_dotnet_tools() {
     xargs -n 1 dotnet tool install -g < "$INSTALL_DIR/to_install"
   fi
   if [ -s "$INSTALL_DIR/to_update" ]; then
-    xargs -n 1 dotnet tool update -g < "$INSTALL_DIR/to_update"
+    # --allow-downgrade moves a tool newer than its pin back to the pinned version
+    xargs -n 1 dotnet tool update -g --allow-downgrade < "$INSTALL_DIR/to_update"
   fi
   if [ ! -s "$INSTALL_DIR/to_install" ] && [ ! -s "$INSTALL_DIR/to_update" ]; then
     echo "All .NET tools are up-to-date."

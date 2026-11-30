@@ -104,6 +104,11 @@ load helpers
 # not steps of install_all, but shared toolchain lists
 @test "install_dotnet_tools" {
   check_up_to_date install_dotnet_tools dotnet "All .NET tools are up-to-date."
+  # pinned entries (<id>@<version>) install that version, and pwsh starts
+  run "$HOME/.dotnet/tools/pwsh" -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
+  assert_success
+  [ "$output" == "$(grep '^powershell@' "$REPO_DIR/dotnet_tools" | cut -d @ -f 2)" ] \
+    || fail "pwsh version is [$output]"
 }
 
 @test "install_opam_packages" {

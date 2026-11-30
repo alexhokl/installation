@@ -32,7 +32,7 @@ ollama), so their first build is slow.
 
 ### Sources
 
-Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `mac/cask_list`, `mac/setup.sh` (incl. `mas`), `mac/functions`; `archlinux/basic_packages`, `aur_packages`, `ui_packages`, `user_setup.sh`, `archlinux/functions`; `debian/apt_repositories.sh`, `basic_packages.sh`, `desktop_packages.sh`, `ui_packages.sh`, `debian/setup.sh`, `debian/functions`. Shared lists and scripts (`go_packages`, `cargo_packages`, `requirements.txt`, `npm-list.txt`, `dotnet_tools`, VS Code extensions, `gem-list`, `gh_extensions`, `uv_tools_install.sh`) are used on all three, so a tool counts as present if any of them provides it (e.g. `git-delta`, `gitleaks`, `task`, `hey`, `wishlist`, `yt-dlp`, `icdiff`, `yq`, `d2`, `qq`, `rbac-lookup`, `ytt`, `yj`, `zns`, `spotify_player`, `cloudflare-speed-cli` are everywhere). Functions defined but never called (`install_asdf`, `install_yq`, `install_d2`, `install_glow`, `install_redis_cli`, mac `install_krew`) do not count. Build libraries (`lib*-dev`), firmware, GNU replacements on macOS and init/system plumbing are left out.
+Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `mac/cask_list`, `mac/setup.sh` (incl. `mas`), `mac/functions`; `archlinux/basic_packages`, `aur_packages`, `ui_packages`, `user_setup.sh`, `archlinux/functions`; `debian/apt_repositories.sh`, `basic_packages.sh`, `desktop_packages.sh`, `ui_packages.sh`, `debian/setup.sh`, `debian/functions`. Shared lists and scripts (`go_packages`, `cargo_packages`, `requirements.txt`, `npm-list.txt`, `dotnet_tools`, VS Code extensions, `gem-list`, `gh_extensions`, `uv_tools_install.sh`) are used on all three, so a tool counts as present if any of them provides it (e.g. `git-delta`, `gitleaks`, `task`, `hey`, `wishlist`, `yt-dlp`, `icdiff`, `yq`, `d2`, `qq`, `rbac-lookup`, `ytt`, `yj`, `zns`, `spotify_player`, `cloudflare-speed-cli`, `powershell` are everywhere). Functions defined but never called (`install_asdf`, `install_yq`, `install_d2`, `install_glow`, `install_redis_cli`, mac `install_krew`) do not count. Build libraries (`lib*-dev`), firmware, GNU replacements on macOS and init/system plumbing are left out.
 
 ### macOS only
 
@@ -43,7 +43,7 @@ Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `ma
 
 ### Arch Linux + Debian, not macOS
 
-rclone (Google Drive clone), sshfs (mounting SFTP), nuget, powershell, krew + `krew_list` plugins, calcurse, hopenpgp-tools, indent, darktable, peek, Proton VPN, qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, wireshark CLI (tshark — needed by `termshark` from `go_packages`), Lens (AUR `lens-bin` / snap `kontena-lens`), input-leap/barrier, plus Linux desktop: i3, i3blocks, i3lock, rofi, feh, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
+rclone (Google Drive clone), sshfs (mounting SFTP), nuget, krew + `krew_list` plugins, calcurse, hopenpgp-tools, indent, darktable, peek, Proton VPN, qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, wireshark CLI (tshark — needed by `termshark` from `go_packages`), Lens (AUR `lens-bin` / snap `kontena-lens`), input-leap/barrier, plus Linux desktop: i3, i3blocks, i3lock, rofi, feh, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
 
 ### macOS + Arch, not Debian
 
@@ -69,4 +69,5 @@ libreswan/xl2tpd/pptp (L2TP/IPsec/PPTP VPN), byzanz, pavucontrol, rxvt-unicode, 
 - Debian installs many tools from pinned GitHub releases in `debian/functions` (versions in `versions_on_github.json`); llama.cpp, opencode, zig and aws-cli follow their newest release instead of a pin.
 - Debian's `bat` command is `batcat`; `debian/setup.sh` links it as `bat`.
 - Slack desktop comes from the Mac App Store (`mas`) on macOS, the AUR on Arch and snap on Debian.
+- PowerShell is the .NET global tool `powershell` on all three platforms, pinned in `dotnet_tools` (`<id>@<version>`) to 7.6.10: 7.7.0 crashes on start on macOS (it loads the Windows ETW library `api-ms-win-eventing-provider-l1-1-0.dll` in `PSEtwLog`) and needs .NET 11, while Debian and Arch ship .NET 10.
 - Neovim formatters (`~/.vim/lua/config/format.lua`) use Homebrew paths on macOS and `$PATH` on Linux.

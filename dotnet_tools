@@ -7,3 +7,4 @@ dotnet-reportgenerator-globaltool
 dotnet-script
 ilspycmd
 microsoft.sqlpackage
+powershell@7.6.10

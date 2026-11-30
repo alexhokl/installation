@@ -100,7 +100,6 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	pkg-config \
 	postgresql-client \
 	postgresql-client-common \
-	powershell \
 	printer-driver-cups-pdf \
 	protobuf-compiler \
 	rclone \
