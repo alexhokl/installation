@@ -3,7 +3,6 @@ ctx
 foreach
 get-all
 ingress-nginx
-krew
 neat
 ns
 rbac-tool

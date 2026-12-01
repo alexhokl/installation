@@ -49,6 +49,7 @@ imagemagick
 inetutils
 jq
 kcat
+krew
 kompose
 kubectl
 kubectx

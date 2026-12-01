@@ -17,6 +17,8 @@ update_all() {
   install_gcpdiag
   flutter upgrade
   install_gh_extensions
+  install_krew_packages
+  kubectl krew upgrade
   install_npx_skills
   $HOME/git/installation/uv_tools_install.sh
   install_pipx_packages
@@ -35,6 +37,7 @@ install_all() {
   install_pipx_packages
   install_reddit_tui
   install_claude_code
+  install_krew_packages
   install_npx_skills
   $HOME/git/installation/atuin_mcp_install.sh
   install_mermaid_ascii
@@ -72,23 +75,10 @@ install_gems() {
   cat $HOME/git/installation/gem-list | xargs -n 1 gem install
 }
 
-install_krew() {
-  pushd $PWD
-
-  cd "$(mktemp -d)" &&
-  OS="$(uname | tr '[:upper:]' '[:lower:]')" &&
-  ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/\(arm\)\(64\)\?.*/\1\2/' -e 's/aarch64$/arm64/')" &&
-  KREW="krew-${OS}_${ARCH}" &&
-  curl -fsSLO "https://github.com/kubernetes-sigs/krew/releases/latest/download/${KREW}.tar.gz" &&
-  tar zxvf "${KREW}.tar.gz" &&
-  ./"${KREW}" install krew
-
-  popd
-}
-
+# krew itself comes from Homebrew (mac/brew_list); ingress-nginx has no
+# darwin/arm64 build, so its failure is expected
 install_krew_packages() {
-  curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/krew_list \
-    | xargs -n 1 kubectl krew install
+  cat $HOME/git/installation/krew_list | xargs -n 1 kubectl krew install
 }
 
 install_d2() {
