@@ -6,7 +6,6 @@ sudo ACCEPT_EULA=Y apt install -y \
 	automake \
 	bison \
 	build-essential \
-	calcurse \
 	cmake \
 	containerd.io \
 	dkms \

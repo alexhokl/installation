@@ -18,7 +18,6 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	bison \
 	build-essential \
 	caddy \
-	calcurse \
 	cmake \
 	containerd.io \
 	default-jre-headless \
