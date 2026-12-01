@@ -49,6 +49,10 @@ install_all() {
 # }
 
 install_opam_packages() {
+  # ~/.opam/default/bin is put on PATH by .path in the dotfiles repository
+  if [ ! -d $HOME/.opam ]; then
+    opam init -y --no-setup
+  fi
   opam update
   cat $HOME/git/installation/opam_packages | xargs -n 1 opam install -y
 }
