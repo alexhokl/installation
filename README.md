@@ -38,7 +38,7 @@ Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `ma
 
 - Apps (cask/mas): balenaetcher, bitwarden, Claude desktop, emclient (no Linux version), google-drive (no Linux client; Linux uses `rclone`), mactex, microsoft-office, microsoft-teams, opencode-desktop, oracle-jdk, sloth, spotify, Xcode, NextDNS, reMarkable, Windows App (Linux has freerdp instead), openvpn-connect (Linux has openvpn instead)
 - uv tools: mlx-lm, mlx-vlm (MLX targets Apple silicon)
-- Nerd/dyslexic fonts
+- Nerd fonts
 - macOS-specific: aerospace (≈ i3), displayplacer, mas, pinentry-mac, system `defaults` preferences, trusted Homebrew taps (`mac/brew_trusted_taps`)
 
 ### Arch Linux + Debian, not macOS
