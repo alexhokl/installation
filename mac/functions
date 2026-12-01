@@ -26,6 +26,8 @@ update_all() {
   install_hugo
   update_protobuf_flutter
   install_mermaid_ascii
+  install_flameshot
+  install_qutebrowser
 }
 
 install_all() {
@@ -41,6 +43,8 @@ install_all() {
   install_npx_skills
   $HOME/git/installation/atuin_mcp_install.sh
   install_mermaid_ascii
+  install_flameshot
+  install_qutebrowser
 }
 
 # Azure Data Studio was retired in Feb 2026
@@ -73,6 +77,47 @@ install_mermaid_ascii() {
   curl -o $INSTALL_DIR/mermaid-ascii.tar.gz -fsSL https://github.com/AlexanderGrooff/mermaid-ascii/releases/download/${_VERSION}/mermaid-ascii_Darwin_arm64.tar.gz || return
   tar xzf $INSTALL_DIR/mermaid-ascii.tar.gz -C $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/mermaid-ascii $LOCAL_BIN/
+}
+
+# installs or upgrades an app from a DMG to /Applications
+# $1: tool name, $2: app bundle name in the DMG, $3: pinned version, $4: DMG URL
+install_dmg_app() {
+  _TOOL=$1
+  _APP=$2
+  _VERSION=$3
+  _URL=$4
+  CURRENT_VERSION=""
+  if [ -d "/Applications/$_APP" ]; then
+    CURRENT_VERSION=$(defaults read "/Applications/$_APP/Contents/Info.plist" CFBundleShortVersionString 2> /dev/null)
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "$_TOOL ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  curl -o "$INSTALL_DIR/$_TOOL.dmg" -fsSL "$_URL" || return
+  hdiutil attach -nobrowse -quiet -mountpoint "$INSTALL_DIR/mnt" "$INSTALL_DIR/$_TOOL.dmg" || return
+  /bin/rm -rf "/Applications/$_APP"
+  /bin/cp -R "$INSTALL_DIR/mnt/$_APP" /Applications/
+  hdiutil detach -quiet "$INSTALL_DIR/mnt"
+  # the app fails the Gatekeeper check; clear the quarantine flag so it opens
+  xattr -dr com.apple.quarantine "/Applications/$_APP"
+  rm -rf "$INSTALL_DIR"
+}
+
+# Homebrew disabled the flameshot cask (fails the Gatekeeper check)
+install_flameshot() {
+  _VERSION=$(jq -r '."flameshot-org/flameshot"' $HOME/git/installation/versions_on_github.json)
+  install_dmg_app flameshot Flameshot.app "$_VERSION" \
+    "https://github.com/flameshot-org/flameshot/releases/download/v${_VERSION}/Flameshot-${_VERSION}-macos-arm64.dmg"
+}
+
+# Homebrew disabled the qutebrowser cask (fails the Gatekeeper check)
+install_qutebrowser() {
+  _VERSION=$(jq -r '."qutebrowser/qutebrowser"' $HOME/git/installation/versions_on_github.json)
+  install_dmg_app qutebrowser qutebrowser.app "$_VERSION" \
+    "https://github.com/qutebrowser/qutebrowser/releases/download/v${_VERSION}/qutebrowser-${_VERSION}-arm64.dmg"
 }
 
 install_gems() {

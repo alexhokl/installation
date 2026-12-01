@@ -27,5 +27,7 @@
   "typst/typst": "0.15.1",
   "microsoft/go-sqlcmd": "1.11.0",
   "tsl0922/ttyd": "1.7.7",
-  "charmbracelet/vhs": "0.12.1"
+  "charmbracelet/vhs": "0.12.1",
+  "flameshot-org/flameshot": "15.0.0",
+  "qutebrowser/qutebrowser": "3.7.0"
 }

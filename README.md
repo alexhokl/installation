@@ -70,4 +70,5 @@ libreswan/xl2tpd/pptp (L2TP/IPsec/PPTP VPN), byzanz, pavucontrol, rxvt-unicode, 
 - Debian's `bat` command is `batcat`; `debian/setup.sh` links it as `bat`.
 - Slack desktop comes from the Mac App Store (`mas`) on macOS, the AUR on Arch and snap on Debian.
 - PowerShell is the .NET global tool `powershell` on all three platforms, pinned in `dotnet_tools` (`<id>@<version>`) to 7.6.10: 7.7.0 crashes on start on macOS (it loads the Windows ETW library `api-ms-win-eventing-provider-l1-1-0.dll` in `PSEtwLog`) and needs .NET 11, while Debian and Arch ship .NET 10.
+- flameshot and qutebrowser come from pinned GitHub release DMGs on macOS (`install_flameshot`, `install_qutebrowser` in `mac/functions`), as Homebrew disabled their casks for failing the Gatekeeper check; the functions clear the quarantine flag so the apps open.
 - Neovim formatters (`~/.vim/lua/config/format.lua`) use Homebrew paths on macOS and `$PATH` on Linux.
