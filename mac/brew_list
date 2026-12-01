@@ -17,6 +17,7 @@ cmake
 code-server
 coreutils
 curl
+dart-sass
 derailed/k9s/k9s
 derailed/popeye/popeye
 displayplacer
@@ -83,7 +84,6 @@ ruby
 ruff
 runme
 sampler
-sass/sass/sass
 sc-im
 signal-cli
 smallstep/smallstep/step
