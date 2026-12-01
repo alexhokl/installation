@@ -1,8 +1,11 @@
+agavra/tap
+anomalyco/tap
 charmbracelet/tap
 cloudflare/cloudflare
 dart-lang/dart
 derailed/k9s
 derailed/popeye
+github/gh
 hashicorp/tap
 nikitabobko/tap
 smallstep/smallstep
