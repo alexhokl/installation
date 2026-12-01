@@ -6,7 +6,6 @@ sudo ACCEPT_EULA=Y apt install -y \
 		code \
 		darktable \
 		deskflow \
-		feh \
 		flameshot \
 		fonts-noto-cjk \
 		freerdp3-x11 \
