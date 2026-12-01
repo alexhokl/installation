@@ -45,6 +45,7 @@ handbrake
 hashicorp/tap/terraform
 helm
 hexyl
+hopenpgp-tools
 imagemagick
 inetutils
 jq
