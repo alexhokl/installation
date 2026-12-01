@@ -43,7 +43,7 @@ Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `ma
 
 ### Arch Linux + Debian, not macOS
 
-rclone (Google Drive clone), sshfs (mounting SFTP, Linux only), krew plugin `ingress-nginx` (no macOS arm64 build), indent (MacOS has it own version), darktable, peek, Proton VPN, qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, wireshark CLI (tshark — needed by `termshark` from `go_packages`), Lens (AUR `lens-bin` / snap `kontena-lens`), input-leap/barrier, plus Linux desktop: i3, i3blocks, i3lock, rofi, feh, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
+rclone (Google Drive clone), sshfs (mounting SFTP, Linux only), krew plugin `ingress-nginx` (no macOS arm64 build), indent (MacOS has it own version), peek, Proton VPN, qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, wireshark CLI (tshark — needed by `termshark` from `go_packages`), Lens (AUR `lens-bin` / snap `kontena-lens`), input-leap/barrier, plus Linux desktop: i3, i3blocks, i3lock, rofi, feh, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
 
 ### macOS + Arch, not Debian
 
@@ -70,6 +70,6 @@ libreswan/xl2tpd/pptp (L2TP/IPsec/PPTP VPN), byzanz, pavucontrol, rxvt-unicode, 
 - Debian's `bat` command is `batcat`; `debian/setup.sh` links it as `bat`.
 - Slack desktop comes from the Mac App Store (`mas`) on macOS, the AUR on Arch and snap on Debian.
 - PowerShell is the .NET global tool `powershell` on all three platforms, pinned in `dotnet_tools` (`<id>@<version>`) to 7.6.10: 7.7.0 crashes on start on macOS (it loads the Windows ETW library `api-ms-win-eventing-provider-l1-1-0.dll` in `PSEtwLog`) and needs .NET 11, while Debian and Arch ship .NET 10.
-- flameshot and qutebrowser come from pinned GitHub release DMGs on macOS (`install_flameshot`, `install_qutebrowser` in `mac/functions`), as Homebrew disabled their casks for failing the Gatekeeper check; the functions clear the quarantine flag so the apps open.
+- flameshot, qutebrowser and darktable come from pinned GitHub release DMGs on macOS (`install_flameshot`, `install_qutebrowser`, `install_darktable` in `mac/functions`), as Homebrew disabled their casks for failing the Gatekeeper check; the functions clear the quarantine flag so the apps open.
 - On macOS, `adb` comes from the Homebrew cask `android-platform-tools` (`mac/brew_list`), not from the Android SDK, so only one `adb` is installed (`flutter doctor` warns about multiple ones). Flutter looks for `adb` only inside the SDK, so after installing Android Studio, remove the SDK's copy and link Homebrew's in its place: `~/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager --uninstall platform-tools`, then `mkdir -p ~/Library/Android/sdk/platform-tools && ln -s /opt/homebrew/bin/adb ~/Library/Android/sdk/platform-tools/adb`.
 - Neovim formatters (`~/.vim/lua/config/format.lua`) use Homebrew paths on macOS and `$PATH` on Linux.

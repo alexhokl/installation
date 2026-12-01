@@ -29,6 +29,7 @@ update_all() {
   install_mermaid_ascii
   install_flameshot
   install_qutebrowser
+  install_darktable
 }
 
 install_all() {
@@ -46,6 +47,7 @@ install_all() {
   install_mermaid_ascii
   install_flameshot
   install_qutebrowser
+  install_darktable
 }
 
 # Azure Data Studio was retired in Feb 2026
@@ -119,6 +121,13 @@ install_qutebrowser() {
   _VERSION=$(jq -r '."qutebrowser/qutebrowser"' $HOME/git/installation/versions_on_github.json)
   install_dmg_app qutebrowser qutebrowser.app "$_VERSION" \
     "https://github.com/qutebrowser/qutebrowser/releases/download/v${_VERSION}/qutebrowser-${_VERSION}-arm64.dmg"
+}
+
+# Homebrew disabled the darktable cask (fails the Gatekeeper check)
+install_darktable() {
+  _VERSION=$(jq -r '."darktable-org/darktable"' $HOME/git/installation/versions_on_github.json)
+  install_dmg_app darktable darktable.app "$_VERSION" \
+    "https://github.com/darktable-org/darktable/releases/download/release-${_VERSION}/darktable-${_VERSION}-arm64.dmg"
 }
 
 install_gems() {

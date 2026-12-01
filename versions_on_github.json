@@ -29,5 +29,6 @@
   "tsl0922/ttyd": "1.7.7",
   "charmbracelet/vhs": "0.12.1",
   "flameshot-org/flameshot": "15.0.0",
-  "qutebrowser/qutebrowser": "3.7.0"
+  "qutebrowser/qutebrowser": "3.7.0",
+  "darktable-org/darktable": "5.6.2"
 }
