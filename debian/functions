@@ -15,6 +15,7 @@ update_all() {
   # Conversational Actions (gactions) was shut down in 2023
   # install_gactions
   update_python_packages
+  update_npm
   update_npm_packages
   install_gems
   install_gcpdiag

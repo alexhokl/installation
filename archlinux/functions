@@ -16,6 +16,7 @@ update_all() {
   install_npx_skills
   install_gems
   update_python_packages
+  update_npm
   update_npm_packages
   install_gcpdiag
   flutter upgrade

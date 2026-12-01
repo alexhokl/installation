@@ -235,6 +235,28 @@ install_go_packages() {
   rm -rf "$INSTALL_DIR"
 }
 
+# npm comes with Node.js from n (N_PREFIX, $HOME/n); `npm install -g` would put
+# it in $HOME/.npm-global (the npm prefix), which $N_PREFIX/bin shadows on PATH,
+# so npm is upgraded in place in N_PREFIX
+update_npm() {
+  _N_PREFIX=${N_PREFIX:-$HOME/n}
+  if [ ! -x "$_N_PREFIX/bin/npm" ]; then
+    echo "npm is not found in $_N_PREFIX. Skipping npm update."
+    return
+  fi
+  CURRENT_VERSION=$("$_N_PREFIX/bin/npm" --version)
+  _LATEST_VERSION=$("$_N_PREFIX/bin/npm" view npm version 2> /dev/null)
+  if [ -z "$_LATEST_VERSION" ]; then
+    echo "Unable to find the latest version of npm. Skipping npm update."
+    return
+  fi
+  if [ "$CURRENT_VERSION" == "$_LATEST_VERSION" ]; then
+    echo "npm ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+  "$_N_PREFIX/bin/npm" install -g --prefix "$_N_PREFIX" "npm@$_LATEST_VERSION"
+}
+
 update_npm_packages() {
   _NPM_PACKAGES_FILE=$HOME/git/installation/npm-list.txt
   INSTALL_DIR=$(mktemp -d)
