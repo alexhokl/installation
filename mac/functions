@@ -105,6 +105,8 @@ install_dmg_app() {
   /bin/cp -R "$INSTALL_DIR/mnt/$_APP" /Applications/
   hdiutil detach -quiet "$INSTALL_DIR/mnt"
   # the app fails the Gatekeeper check; clear the quarantine flag so it opens
+  # (darktable ships read-only libraries, which xattr cannot change otherwise)
+  chmod -R u+w "/Applications/$_APP"
   xattr -dr com.apple.quarantine "/Applications/$_APP"
   rm -rf "$INSTALL_DIR"
 }
