@@ -16,7 +16,6 @@ sudo ACCEPT_EULA=Y apt install -y \
 if [ "debian" = "${DISTRIBUTION}" ]; then
   sudo apt install -y \
     bluez-firmware \
-    firmware-iwlwifi \
-    peek
+    firmware-iwlwifi
 fi
 
