@@ -92,7 +92,7 @@ sudo ufw allow in on tailscale0 to any port 22
 sudo ufw allow 41641/udp
 ```
 
-## Configure firewall for Barrier
+## Configure firewall for Deskflow
 
 ```sh
 sudo ufw allow in on tailscale0 to any port 24800

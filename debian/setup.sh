@@ -75,7 +75,6 @@ install_python
 install_node
 
 if [ "$IS_CROSTINI" != "true" ] && [ "$IS_CONTAINER" != "true" ]; then
-	sudo snap install barrier
 	sudo snap install helm --classic
 	sudo snap install slack
 fi

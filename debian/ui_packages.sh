@@ -5,6 +5,7 @@ sudo ACCEPT_EULA=Y apt install -y \
 		calibre \
 		code \
 		darktable \
+		deskflow \
 		feh \
 		flameshot \
 		fonts-noto-cjk \

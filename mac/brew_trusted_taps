@@ -4,6 +4,7 @@ charmbracelet/tap
 cloudflare/cloudflare
 derailed/k9s
 derailed/popeye
+deskflow/tap
 github/gh
 hashicorp/tap
 nikitabobko/tap
