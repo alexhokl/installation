@@ -43,7 +43,7 @@ Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `ma
 
 ### Arch Linux + Debian, not macOS
 
-rclone (Google Drive clone), sshfs (mounting SFTP, Linux only), krew plugin `ingress-nginx` (no macOS arm64 build), indent (MacOS has it own version), Proton VPN (MacOS has it own version), qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, wireshark CLI (tshark — needed by `termshark` from `go_packages`), Lens (AUR `lens-bin` / snap `kontena-lens`), input-leap/barrier, plus Linux desktop: i3, i3blocks, i3lock, rofi, feh, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
+rclone (Google Drive clone), sshfs (mounting SFTP, Linux only), krew plugin `ingress-nginx` (no macOS arm64 build), indent (MacOS has it own version), Proton VPN (MacOS has it own version), qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, Lens (AUR `lens-bin` / snap `kontena-lens`), input-leap/barrier, plus Linux desktop: i3, i3blocks, i3lock, rofi, feh, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
 
 ### macOS + Arch, not Debian
 
