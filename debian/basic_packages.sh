@@ -18,12 +18,15 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	bison \
 	build-essential \
 	caddy \
+	clang \
 	cmake \
 	containerd.io \
 	default-jre-headless \
 	dkms \
+	docker-buildx-plugin \
 	docker-ce \
 	docker-ce-cli \
+	docker-compose-plugin \
 	dotnet-sdk-10.0 \
 	duf \
 	exfat-fuse \
@@ -54,6 +57,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	libapparmor-dev \
 	libasound2-dev \
 	libc6-dev \
+	libccid \
 	libcurl4-openssl-dev \
 	libdbus-1-dev \
 	libdbusmenu-gtk3-4 \
@@ -79,6 +83,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	libxml2-dev \
 	libyaml-dev \
 	libzip-dev \
+	light \
 	locales \
 	luarocks \
 	lynx \
@@ -95,6 +100,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	opam \
 	openssh-server \
 	ovmf \
+	pcscd \
 	pigz \
 	pkg-config \
 	postgresql-client \

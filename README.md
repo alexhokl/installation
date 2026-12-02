@@ -43,7 +43,7 @@ Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `ma
 
 ### Arch Linux + Debian, not macOS
 
-rclone (Google Drive clone), sshfs (mounting SFTP, Linux only), krew plugin `ingress-nginx` (no macOS arm64 build), indent (MacOS has it own version), Proton VPN (MacOS has it own version), qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, plus Linux desktop: i3, i3blocks, i3lock, rofi, scrot, xclip, xdotool, ufw, NetworkManager + l2tp, blueman
+rclone (Google Drive clone), sshfs (mounting SFTP, Linux only), krew plugin `ingress-nginx` (no macOS arm64 build), indent (MacOS has it own version), Proton VPN (MacOS has it own version), qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, plus Linux desktop: i3, i3blocks, i3lock, rofi, scrot, xclip, xdotool, ufw, NetworkManager + l2tp (Debian adds libreswan, xl2tpd; Arch gets xl2tpd and an IPsec daemon through `networkmanager-l2tp`), blueman, light (i3 brightness keys), pavucontrol, rxvt-unicode (`$TERMINAL`), xcompmgr (`.Xprofile`), pcscd + ccid (smartcard; built into macOS)
 
 ### macOS + Arch, not Debian
 
@@ -55,11 +55,11 @@ None.
 
 ### Arch only
 
-clang, light, docker-buildx/docker-compose, ccid/pcscd (smartcard), lightdm, ollama-cuda (CUDA backend for ollama)
+lightdm (Debian's preseed `desktop` task brings GDM), ollama-cuda (CUDA backend for ollama; on Debian ollama's `install.sh` adds the CUDA libraries when it finds an NVIDIA GPU)
 
 ### Debian only
 
-libreswan/xl2tpd/pptp (L2TP/IPsec/PPTP VPN), byzanz, pavucontrol, rxvt-unicode, suckless-tools (dmenu), xcompmgr, bridge-utils, helm via snap (also apt)
+pptp (PPTP VPN; Arch would need `networkmanager-pptp`, left out as PPTP's encryption is broken), byzanz (no longer in the AUR), suckless-tools (dmenu; i3 uses rofi), bridge-utils (`brctl` is superseded by `ip link`), helm via snap (also apt; Arch gets helm from pacman)
 
 ### Notes
 

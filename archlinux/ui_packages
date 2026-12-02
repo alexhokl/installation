@@ -11,11 +11,14 @@ i3blocks
 i3lock
 lightdm
 lightdm-gtk-greeter
+pavucontrol
 qutebrowser
 rofi
+rxvt-unicode
 scrot
 torbrowser-launcher
 vlc
+xcompmgr
 xf86-video-intel
 xorg
 zed
