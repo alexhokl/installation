@@ -297,39 +297,50 @@ install_npx_skills() {
   fi
   INSTALL_DIR=$(mktemp -d)
 
-  # tracked skills: <skill-name> <source repo> <installed commit>
-  # (npx skills add installs a skill at its source repo's default branch HEAD)
+  # tracked skills: <skill-name> <source repo> <folder tree SHA> <skill dir>
+  # (skillFolderHash is the git tree SHA of the skill's folder; the lock's
+  # commit is the repo HEAD at install time, which changes with any commit to
+  # the repo, so it cannot tell whether the skill itself changed)
   if [ -f "$_LOCK_FILE" ]; then
     jq -r '.skills // {} | to_entries[]
-      | select(.value.sourceType == "github" and .value.commit)
-      | "\(.key) \(.value.source) \(.value.commit)"' \
+      | select(.value.sourceType == "github" and .value.skillFolderHash)
+      | "\(.key) \(.value.source) \(.value.skillFolderHash) \((.value.skillPath // "") | sub("/?SKILL\\.md$"; ""))"' \
       "$_LOCK_FILE" > "$INSTALL_DIR/installed"
   else
     : > "$INSTALL_DIR/installed"
   fi
 
-  # default branch HEAD of each unique source repo ("-" when the lookup failed)
+  # folder tree SHA of each tracked skill at its source repo's default branch
+  # HEAD ("-" when the lookup failed); a tree-only shallow clone per repo
+  # fetches no file contents
+  : > "$INSTALL_DIR/latest"
   cut -d ' ' -f 2 "$INSTALL_DIR/installed" | sort -u \
     | while read -r _REPO; do
         [ -z "$_REPO" ] && continue
-        _HEAD=$(git ls-remote "https://github.com/$_REPO.git" HEAD 2> /dev/null | awk '{ print $1 }')
-        echo "$_REPO ${_HEAD:--}"
-      done > "$INSTALL_DIR/latest"
+        _REPO_DIR=$INSTALL_DIR/repos/$_REPO
+        git clone -q --depth 1 --filter=blob:none --no-checkout \
+          "https://github.com/$_REPO.git" "$_REPO_DIR" 2> /dev/null
+        awk -v r="$_REPO" '$2 == r { print $1, $4 }' "$INSTALL_DIR/installed" \
+          | while read -r _SKILL _DIR; do
+              _TREE=$(git -C "$_REPO_DIR" rev-parse -q --verify "HEAD:$_DIR" 2> /dev/null)
+              echo "$_SKILL ${_TREE:--}"
+            done >> "$INSTALL_DIR/latest"
+      done
 
-  # install when missing, stale or the HEAD lookup failed
+  # install when missing, changed or the lookup failed
   : > "$INSTALL_DIR/to_install"
   while read -r _ENTRY; do
     [ -z "$_ENTRY" ] && continue
     _SKILL=${_ENTRY##*@}
     _WANT=${_ENTRY%@*}
-    read -r _SOURCE _COMMIT <<< "$(awk -v n="$_SKILL" '$1 == n { print $2, $3; exit }' "$INSTALL_DIR/installed")"
-    _HEAD=$(awk -v n="$_SOURCE" '$1 == n { print $2; exit }' "$INSTALL_DIR/latest")
+    read -r _SOURCE _HASH <<< "$(awk -v n="$_SKILL" '$1 == n { print $2, $3; exit }' "$INSTALL_DIR/installed")"
+    _LATEST=$(awk -v n="$_SKILL" '$1 == n { print $2; exit }' "$INSTALL_DIR/latest")
     # a skill moved to another repository in npx_skills is reinstalled from it
     if [ ! -d "$_SKILLS_DIR/$_SKILL" ] || [ "$_SOURCE" != "$_WANT" ] \
-      || [ -z "$_COMMIT" ] || [ "$_COMMIT" != "$_HEAD" ]; then
+      || [ -z "$_HASH" ] || [ "$_HASH" != "$_LATEST" ]; then
       echo "$_ENTRY" >> "$INSTALL_DIR/to_install"
     else
-      echo "$_SKILL (${_COMMIT:0:7}) is up-to-date."
+      echo "$_SKILL (${_HASH:0:7}) is up-to-date."
     fi
   done < "$_SKILLS_FILE"
 
