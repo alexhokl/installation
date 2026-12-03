@@ -7,6 +7,11 @@ version: '3'
 # The macOS tests (tests/mac) run with DISTRO=macos: the static ones in the
 # Debian static image (also part of the default), the others in a tart macOS
 # VM (tests/mac/vm.sh), which needs an Apple silicon Mac.
+#
+# Times of the DISTRO=macos runs below were measured on an Apple silicon Mac
+# with the stage VMs already built (December 2026); each run also spends about
+# a minute or two cloning and booting its VM. Building a missing stage comes on
+# top: the first base build (every formula and cask) takes hours.
 
 vars:
   PLATFORM: linux/amd64
@@ -36,6 +41,7 @@ tasks:
         task: bats
         vars: { DISTRO_NAME: '{{.ITEM}}', TARGET: static, FILE: static.bats }
 
+  # macOS: under a minute of tests
   test:packages:
     desc: Check the package lists and the AUR (SLOW=true to include the slow ones)
     vars:
@@ -46,6 +52,9 @@ tasks:
         task: bats
         vars: { DISTRO_NAME: '{{.ITEM}}', TARGET: base, FILE: packages.bats, ARGS: '{{.FILTER}}' }
 
+  # macOS: about 14 minutes without the slow tests (install_npx_skills alone
+  # is about 12, install_krew_packages about 1); the slow ones add about 4
+  # (uv_tools_install.sh nearly 2, each DMG app 20 to 45 seconds)
   test:functions:
     desc: Run the install_all steps (task test:functions -- install_go install_zig for some; SLOW=true to include slow ones)
     vars:
@@ -56,6 +65,7 @@ tasks:
         task: bats
         vars: { DISTRO_NAME: '{{.ITEM}}', TARGET: runtimes, FILE: functions.bats, ARGS: '{{.FILTER}}' }
 
+  # macOS: about 2 hours 15 minutes for mac/setup.sh on the fresh stage
   test:full:
     desc: Run the setup scripts end to end (takes hours)
     vars:
