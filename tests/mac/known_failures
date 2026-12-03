@@ -1,0 +1,5 @@
+# <distro> <function, script, formula or cask> <reason>
+# distro is macos; matching tests are skipped and matching formulae or casks
+# are not reported. A platform gap (not a VM limit) also goes in the
+# "Platform differences" section of README.md.
+macos install_another_redis_desktop_manager only opens the DMG; the app is dragged to Applications by hand

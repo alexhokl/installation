@@ -7,5 +7,6 @@ derailed/popeye
 deskflow/tap
 github/gh
 hashicorp/tap
+microsoft/mssql-release
 nikitabobko/tap
 smallstep/smallstep

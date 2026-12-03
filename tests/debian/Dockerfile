@@ -34,7 +34,7 @@ WORKDIR /home/tester
 
 FROM bootstrap AS static
 RUN sudo apt-get update \
-  && sudo apt-get install -y --no-install-recommends shellcheck jq \
+  && sudo apt-get install -y --no-install-recommends shellcheck jq zsh \
   && sudo rm -rf /var/lib/apt/lists/*
 COPY --chown=tester:tester . /home/tester/git/installation
 WORKDIR /home/tester/git/installation

@@ -50,6 +50,65 @@ install_all() {
   install_darktable
 }
 
+# Homebrew formulae and casks; called from setup.sh
+install_brew_packages() {
+  brew update
+  # taps outside Homebrew must be trusted before their formulae and casks load
+  cat $HOME/git/installation/mac/brew_trusted_taps | xargs brew trust --tap
+  cat $HOME/git/installation/mac/brew_list | xargs -n 1 brew install
+  cat $HOME/git/installation/mac/cask_list | xargs -n 1 brew install --cask
+  brew link --force libpq
+  brew tap microsoft/mssql-release https://github.com/Microsoft/homebrew-mssql-release
+  brew update
+  # the formula prompts for its licence unless HOMEBREW_ACCEPT_EULA is set
+  HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18
+}
+
+# rustup; called from setup.sh
+install_cargo() {
+  # -y accepts the defaults; without it rustup-init needs a terminal to prompt
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+  # cargo is not on PATH until the shell profile is reloaded
+  source $HOME/.cargo/env
+}
+
+# python 3.11 from pyenv (Homebrew) and requirements.txt; called from setup.sh
+install_python() {
+  pyenv install -s 3.11
+  pyenv global 3.11
+  # pyenv shims are not on PATH in a non-interactive shell
+  eval "$(pyenv init -)"
+  python -m pip install --upgrade --user pip
+  python -m pip install --upgrade --user -r $HOME/git/installation/requirements.txt
+}
+
+# latest LTS version of node from n (Homebrew), installed into $HOME/n (no
+# sudo needed); called from setup.sh
+install_node() {
+  export N_PREFIX=$HOME/n
+  export PATH=$N_PREFIX/bin:$PATH
+  n lts
+  mkdir -p $HOME/.npm-global
+  npm config set prefix $HOME/.npm-global
+}
+
+# ruby from rbenv (Homebrew); called from setup.sh
+install_ruby() {
+  _VERSION=$(jq -r '."ruby/ruby"' $HOME/git/installation/versions_on_github.json)
+  CURRENT_VERSION=$(rbenv version-name 2> /dev/null)
+  if [ "$CURRENT_VERSION" != "$_VERSION" ]; then
+    # an older ruby-build does not know the latest ruby versions
+    brew upgrade ruby-build
+    rbenv install -s $_VERSION
+    rbenv global $_VERSION
+  else
+    echo "ruby ($CURRENT_VERSION) is up-to-date."
+  fi
+  # rbenv shims are not on PATH in a non-interactive shell
+  eval "$(rbenv init - bash)"
+  rbenv rehash
+}
+
 # Azure Data Studio was retired in Feb 2026
 # install_azure_data_studio_extensions() {
 #   cat $HOME/git/installation/azuredatastudio.extensions | xargs -n 1 /usr/bin/azuredatastudio --force --install-extension

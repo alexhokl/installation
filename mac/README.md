@@ -39,3 +39,8 @@ curl -sSL https://raw.githubusercontent.com/alexhokl/installation/master/mac/set
 ```
 
 4. change default download directory of chrome to desktop
+
+`setup.sh` can also be run from a checkout (`bash ~/git/installation/mac/setup.sh`).
+In a virtual machine it sets `IS_VM=true`, which skips the App Store apps,
+the display settings, cloning `repo_list`, the dotfiles and the Xcode licence;
+the tests in `tests/mac` run it that way in a tart VM.

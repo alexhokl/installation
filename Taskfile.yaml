@@ -4,6 +4,9 @@ version: '3'
 # (tests/debian, tests/archlinux). Every test target runs on debian:trixie,
 # ubuntu:26.04 and archlinux:base-devel as linux/amd64; DISTRO=debian,
 # DISTRO=ubuntu or DISTRO=arch limits it to one.
+# The macOS tests (tests/mac) run with DISTRO=macos: the static ones in the
+# Debian static image (also part of the default), the others in a tart macOS
+# VM (tests/mac/vm.sh), which needs an Apple silicon Mac.
 
 vars:
   PLATFORM: linux/amd64
@@ -27,7 +30,7 @@ tasks:
   test:static:
     desc: Check syntax, shellcheck errors, list files and test coverage
     vars:
-      DISTROS: '{{.DISTRO | default "debian ubuntu arch"}}'
+      DISTROS: '{{.DISTRO | default "debian ubuntu arch macos"}}'
     cmds:
       - for: { var: DISTROS }
         task: bats
@@ -67,13 +70,22 @@ tasks:
     requires:
       vars: [DISTRO_NAME, TARGET, FILE]
     vars:
-      TEST_DIR: '{{if eq .DISTRO_NAME "arch"}}tests/archlinux{{else}}tests/debian{{end}}'
+      TEST_DIR: '{{if eq .DISTRO_NAME "arch"}}tests/archlinux{{else if eq .DISTRO_NAME "macos"}}tests/mac{{else}}tests/debian{{end}}'
+      # the macOS static tests need no Mac and use the Debian static image
+      DOCKERFILE: '{{if eq .DISTRO_NAME "arch"}}tests/archlinux{{else}}tests/debian{{end}}/Dockerfile'
       BASE_IMAGE: '{{if eq .DISTRO_NAME "arch"}}archlinux:base-devel{{else if eq .DISTRO_NAME "ubuntu"}}ubuntu:26.04{{else}}debian:trixie{{end}}'
       TAG: '{{.IMAGE}}:{{.DISTRO_NAME}}-{{.TARGET}}'
+      # tart VM stage of the macOS tests: full.bats starts from the image
+      MAC_STAGE: '{{if eq .FILE "full.bats"}}fresh{{else}}{{.TARGET}}{{end}}'
+      IN_VM: '{{if and (eq .DISTRO_NAME "macos") (ne .TARGET "static")}}true{{else}}false{{end}}'
     preconditions:
-      - sh: '[ "{{.DISTRO_NAME}}" = debian ] || [ "{{.DISTRO_NAME}}" = ubuntu ] || [ "{{.DISTRO_NAME}}" = arch ]'
-        msg: 'DISTRO must be debian, ubuntu or arch, not {{.DISTRO_NAME}}'
+      - sh: '[ "{{.DISTRO_NAME}}" = debian ] || [ "{{.DISTRO_NAME}}" = ubuntu ] || [ "{{.DISTRO_NAME}}" = arch ] || [ "{{.DISTRO_NAME}}" = macos ]'
+        msg: 'DISTRO must be debian, ubuntu, arch or macos, not {{.DISTRO_NAME}}'
     cmds:
-      - docker build --platform {{.PLATFORM}} --build-arg BASE_IMAGE={{.BASE_IMAGE}} --target {{.TARGET}} --tag {{.TAG}} --file {{.TEST_DIR}}/Dockerfile .
+      - cmd: docker build --platform {{.PLATFORM}} --build-arg BASE_IMAGE={{.BASE_IMAGE}} --target {{.TARGET}} --tag {{.TAG}} --file {{.DOCKERFILE}} .
+        if: '[ "{{.IN_VM}}" = false ]'
       # GITHUB_TOKEN is passed only when it is set
-      - docker run --rm --platform {{.PLATFORM}} -e GITHUB_TOKEN {{.TAG}} bats --timing --print-output-on-failure {{.ARGS}} {{.TEST_DIR}}/{{.FILE}}
+      - cmd: docker run --rm --platform {{.PLATFORM}} -e GITHUB_TOKEN {{.TAG}} bats --timing --print-output-on-failure {{.ARGS}} {{.TEST_DIR}}/{{.FILE}}
+        if: '[ "{{.IN_VM}}" = false ]'
+      - cmd: tests/mac/vm.sh {{.MAC_STAGE}} {{.FILE}} {{shellQuote (.ARGS | default "")}}
+        if: '[ "{{.IN_VM}}" = true ]'

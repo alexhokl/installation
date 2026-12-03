@@ -3,9 +3,10 @@
 This repository documents machine installation and configuration for macOS,
 Arch Linux, and Debian/Ubuntu systems. It is primarily composed of Bash shell
 scripts and plain-text package lists. There is no compiled code and no build
-system beyond the single `Makefile` target. The Debian/Ubuntu setup has
-Docker-based tests (`tests/debian`, `tests/archlinux`, run from
-`Taskfile.yaml`).
+system beyond the single `Makefile` target. The Debian/Ubuntu and Arch Linux
+setups have Docker-based tests (`tests/debian`, `tests/archlinux`) and the
+macOS setup has tests in a tart VM (`tests/mac`), all run from
+`Taskfile.yaml`.
 
 ---
 
@@ -15,10 +16,11 @@ Docker-based tests (`tests/debian`, `tests/archlinux`, run from
 installation/
 ├── README.md                 # Human notes; each platform directory has its own
 ├── Makefile                  # Single target: print-latest-versions
-├── Taskfile.yaml             # Docker-based tests of the Debian/Ubuntu and Arch Linux setups
-├── tests/                    # Docker-based bats tests
+├── Taskfile.yaml             # Tests of the Debian/Ubuntu, Arch Linux and macOS setups
+├── tests/                    # bats tests
 │   ├── debian/               # Dockerfile, bats tests and known_failures
-│   └── archlinux/            # Dockerfile, bats tests and known_failures
+│   ├── archlinux/            # Dockerfile, bats tests and known_failures
+│   └── mac/                  # vm.sh (tart VM driver), env.sh, bats tests and known_failures
 ├── functions_common          # Shared Bash functions sourced by all platforms
 ├── versions_on_github.json   # Pinned tool versions (owner/repo: version format)
 ├── print_latest_versions.sh  # Queries GitHub API to refresh versions_on_github.json
@@ -140,12 +142,12 @@ install_pipx_packages          # install all pipx tools (macOS only)
 update_python_packages         # pip upgrade all packages in requirements.txt
 ```
 
-### Tests (Debian/Ubuntu and Arch Linux)
+### Tests (Debian/Ubuntu, Arch Linux and macOS)
 
 The Debian/Ubuntu and Arch Linux setups are tested in Docker on
 `debian:trixie`, `ubuntu:26.04` and `archlinux:base-devel` (`linux/amd64`)
-with bats; macOS, Raspberry Pi OS and Windows are validated by running the
-scripts on a real machine.
+with bats, and the macOS setup in a tart VM (`DISTRO=macos`); Raspberry Pi
+OS and Windows are validated by running the scripts on a real machine.
 
 ```bash
 task test                               # static + packages + functions (no slow tests)
@@ -155,7 +157,8 @@ task test:functions                     # each step of install_all
 task test:functions -- install_go       # one or more steps by name
 task test:functions SLOW=true           # include tests tagged slow
 task test:full                          # the setup scripts end to end (hours)
-DISTRO=arch task test:static            # one distribution only (debian, ubuntu or arch)
+DISTRO=arch task test:static            # one distribution only (debian, ubuntu, arch or macos)
+DISTRO=macos task test:functions        # macOS in a tart VM (not part of the default run)
 ```
 
 - `tests/debian/Dockerfile` builds a `base` image (`apt_repositories.sh` and
@@ -170,6 +173,22 @@ DISTRO=arch task test:static            # one distribution only (debian, ubuntu 
   copies the repository. `bootstrap` sets `DisableSandbox` in `pacman.conf`
   (pacman 7's download sandbox cannot be set up inside a container); the
   setup scripts keep it on a real machine.
+- `tests/mac/vm.sh <stage> <bats file> [bats args]` is the macOS
+  counterpart of the Dockerfiles: stages `fresh` (the cirruslabs
+  `macos-tahoe-base` image, user `admin` with passwordless `sudo`, plus
+  bats and jq), `base` (`install_brew_packages`) and `runtimes`
+  (`install_cargo`, `install_python`, `install_node`, `install_ruby`) are
+  local tart VMs named after a hash of their inputs, so a stage is rebuilt
+  only when they change. Each run clones the stage, copies the repository
+  (shared read-only) to `~/git/installation`, runs bats with the PATH of
+  `tests/mac/env.sh` and deletes the clone. `test:packages` uses `base`,
+  `test:functions` `runtimes` and `test:full` `fresh`; `tests/mac/static.bats`
+  needs no Mac and runs in the Debian static image.
+- `mac/setup.sh` is checkout-aware like `debian/setup.sh` (it clones the
+  repository to `~/git/installation` when piped through `curl`), and
+  `IS_VM=true` (set automatically when `kern.hv_vmm_present` is 1) skips
+  `mas`, `set_display_more_space`, cloning `repo_list`, `.vim`, dotfiles and
+  the Xcode licence.
 - `debian/setup.sh` uses the files of the checkout it runs from (keep it at
   `~/git/installation`, which `debian/functions` reads) and downloads them
   from `master` only when piped through `curl`. `IS_CONTAINER=true` (set
@@ -178,7 +197,8 @@ DISTRO=arch task test:static            # one distribution only (debian, ubuntu 
   `archlinux/user_setup.sh` is checkout-aware the same way, and its
   `IS_CONTAINER` also skips the ui packages, the AUR (yay), VS Code
   extensions, the i3 configs and systemctl.
-- `tests/debian/functions.bats` and `tests/archlinux/functions.bats` have one
+- `tests/debian/functions.bats`, `tests/archlinux/functions.bats` and
+  `tests/mac/functions.bats` have one
   test per step of `install_all`, named after the function or script;
   `static.bats` fails when a step has no test. Pinned tools are checked with
   `check_pinned` (binary, pinned version, second run prints "is up-to-date"),
@@ -306,5 +326,6 @@ stays on fewer than three platforms.
    manager (`go_packages`, `cargo_packages`, `npm-list.txt`, etc.) rather than
    a custom download.
 5. **Add a test** for each new step of `install_all` in
-   `tests/debian/functions.bats` (see "Tests (Debian/Ubuntu)") and run it
+   `tests/debian/functions.bats`, `tests/archlinux/functions.bats` or
+   `tests/mac/functions.bats` (see "Tests (Debian/Ubuntu)") and run it
    with `task test:functions -- <function>`.

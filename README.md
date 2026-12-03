@@ -17,9 +17,16 @@ with [bats](https://github.com/bats-core/bats-core), run with
   to end
 - `DISTRO=debian`, `DISTRO=ubuntu` or `DISTRO=arch` limits a target to one
   distribution
+- `DISTRO=macos` runs the macOS tests (`tests/mac`): `test:static` in the
+  Debian static image (also part of the default run), `test:packages`,
+  `test:functions` and `test:full` in a throwaway macOS VM made with
+  [tart](https://tart.run) (Apple silicon only; `brew trust --formula` on
+  `openai/tools/softnet` and `openai/tools/tart`, then
+  `brew install openai/tools/tart`), which the default run leaves out
 
 Steps that cannot work on one distribution are listed with their reason in
-`tests/debian/known_failures` or `tests/archlinux/known_failures`, and below
+`tests/debian/known_failures`, `tests/archlinux/known_failures` or
+`tests/mac/known_failures`, and below
 under "Platform differences". `test:functions DISTRO=ubuntu` needs a native
 linux/amd64 host: on Apple Silicon, Docker Desktop's x86_64 emulation does not
 implement a syscall that Ubuntu 26.04's glibc uses (`tar` fails with "Function
@@ -27,6 +34,15 @@ not implemented" when pyenv extracts Python; Debian's older glibc works). The
 static and package tests cover Ubuntu on any host. The Arch images download
 several GB for `ollama-cuda` (kept as-is, it brings the CUDA backend for
 ollama), so their first build is slow.
+
+`tests/mac/vm.sh` keeps each stage (`fresh`: the cirruslabs
+`macos-tahoe-base` image plus bats; `base`: Homebrew formulae and casks;
+`runtimes`: rust, python, node and ruby) as a local tart VM, rebuilt only when
+its inputs change, and runs every test in a clone of it that is deleted
+afterwards. The image is about 30 GB and the stages need up to 150 GB more of
+disk; the first `base` build takes hours. `mac/setup.sh` sets `IS_VM=true` by
+itself in a VM, which skips `mas`, the display, cloning `repo_list`, the
+dotfiles and the Xcode licence.
 
 ## Platform differences
 
