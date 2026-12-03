@@ -42,6 +42,7 @@ if [ "$IS_VM" != "true" ]; then
   cd $HOME/git
   xargs -n 1 git clone < $HOME/git/installation/repo_list
   popd
+  install_flutter
 
   git clone https://github.com/alexhokl/.vim $HOME/.vim
   mkdir -p $HOME/.config

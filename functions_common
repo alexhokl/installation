@@ -434,13 +434,14 @@ install_gcpdiag() {
 install_flutter() {
   pushd $PWD
 
+  # stable channel; the default branch (master) is the development channel
   _REPO_DIR=$HOME/git/flutter
   if [ -d $_REPO_DIR ]; then
-    rm -rf $_REPO_DIR
+    cd $_REPO_DIR
+    ./bin/flutter channel stable
+  else
+    git clone --branch stable https://github.com/flutter/flutter.git $_REPO_DIR
   fi
-  git clone https://github.com/flutter/flutter.git $_REPO_DIR
-  cd $_REPO_DIR
-  git checkout stable
 
   popd
 }

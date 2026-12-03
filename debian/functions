@@ -19,6 +19,7 @@ update_all() {
   update_npm_packages
   install_gems
   install_gcpdiag
+  flutter channel stable
   flutter upgrade
   install_slack_cli
   install_reddit_tui
@@ -64,7 +65,7 @@ install_all() {
   # Azure Data Studio was retired in Feb 2026
   # install_azure_data_studio
   install_go
-  # flutter is already cloned by repo_list in setup.sh
+  # flutter (stable channel) is installed by setup.sh
   # install_flutter
   install_android_studio
   install_icdiff

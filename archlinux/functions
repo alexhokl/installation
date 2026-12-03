@@ -19,6 +19,7 @@ update_all() {
   update_npm
   update_npm_packages
   install_gcpdiag
+  flutter channel stable
   flutter upgrade
   install_slack_cli
   install_reddit_tui

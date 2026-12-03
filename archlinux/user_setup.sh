@@ -65,6 +65,7 @@ if [ "$IS_CONTAINER" != "true" ]; then
     n=$(basename $r)
     git clone $r $HOME/git/$n
   done
+  install_flutter
   git clone https://github.com/vivien/i3blocks-contrib $HOME/.config/i3blocks
 
   echo -n "docker wireshark libvirt" | xargs -d ' ' -I %% -n 1 sudo usermod -aG %% $USER
