@@ -287,3 +287,20 @@ load helpers
 @test "install_zig" {
   check_up_to_date install_zig zig
 }
+
+# GUI apps: only the files are checked
+@test "install_antigravity" {
+  check_up_to_date install_antigravity /opt/Antigravity
+  assert_installed /usr/share/applications/antigravity.desktop
+}
+
+@test "install_antigravity_ide" {
+  check_up_to_date install_antigravity_ide antigravity-ide
+  assert_installed agy-ide
+  assert_installed /usr/share/applications/antigravity-ide.desktop
+}
+
+@test "install_antigravity_cli" {
+  check_up_to_date install_antigravity_cli agy
+  assert_installed /opt/antigravity-cli/antigravity
+}

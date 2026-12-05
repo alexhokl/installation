@@ -17,3 +17,6 @@ signal-cli
 kubescape-bin
 watchman-bin
 pgadmin4-desktop
+antigravity
+antigravity-cli
+antigravity-ide

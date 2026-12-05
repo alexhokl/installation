@@ -57,6 +57,9 @@ update_all() {
   install_opencode
   install_vhs
   install_zig
+  install_antigravity
+  install_antigravity_ide
+  install_antigravity_cli
 }
 
 install_all() {
@@ -125,6 +128,9 @@ install_all() {
   install_opencode
   install_vhs
   install_zig
+  install_antigravity
+  install_antigravity_ide
+  install_antigravity_cli
 }
 
 # pyenv for managing python installations; called from setup.sh
@@ -1005,4 +1011,116 @@ install_zig() {
   # zig finds its standard library next to the binary, so the folder is kept whole
   sudo /bin/mv $INSTALL_DIR/zig-$(uname -m)-linux-${_VERSION} $INSTALL_PATH
   sudo ln -sf $INSTALL_PATH/zig $LOCAL_BIN/zig
+}
+
+# Google Antigravity: Google's apt repository stopped at IDE 1.23.2, so the
+# newest releases are looked up from the auto-updater manifests Homebrew's
+# livecheck reads
+
+install_antigravity() {
+  # Antigravity 2.0 (agent platform), a .deb whose package version matches the
+  # manifest
+  # the manifest is latest-x64-linux.yml on x86_64, latest-arm64-linux-arm64.yml on arm
+  _MANIFEST_NAME=$(uname -m | sed -e 's/x86_64/x64-linux/' -e 's/aarch64/arm64-linux-arm64/')
+  _MANIFEST=$(curl -fsSL "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-${_MANIFEST_NAME}.yml")
+  _VERSION=$(echo "$_MANIFEST" | awk '/^version:/ { print $2 }')
+  _URL=$(echo "$_MANIFEST" | awk '/url: .*\.deb$/ { print $3; exit }')
+  if [ -z "$_VERSION" ] || [ -z "$_URL" ]; then
+    echo "Unable to determine the latest Antigravity release; skipping Antigravity installation."
+    return
+  fi
+
+  CURRENT_VERSION=$(dpkg-query -W -f='${Version}' antigravity 2>/dev/null)
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "antigravity ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  curl -o $INSTALL_DIR/Antigravity.deb -fsSL "$_URL" || return
+  # apt (not dpkg) resolves the Electron dependencies
+  sudo apt install -y $INSTALL_DIR/Antigravity.deb
+}
+
+install_antigravity_ide() {
+  _ARCH=$(uname -m | sed -e 's/x86_64/x64/' -e 's/aarch64/arm64/')
+  _URL=$(curl -fsSL "https://antigravity-ide-auto-updater-974169037036.us-central1.run.app/api/update/linux-${_ARCH}/stable/latest" | jq -r '.url')
+  # the release (e.g. 2.9.0) is only in the path; --version prints the VS Code
+  # version, so the installed release is kept in a version file
+  _VERSION=$(echo "$_URL" | sed -n 's|.*/stable/\([^/-]*\)-[^/]*/.*|\1|p')
+  if [ -z "$_VERSION" ] || [ "$_URL" == "null" ]; then
+    echo "Unable to determine the latest Antigravity IDE release; skipping Antigravity IDE installation."
+    return
+  fi
+
+  INSTALL_PATH=/opt/antigravity-ide
+  LOCAL_BIN=/usr/local/bin
+  CURRENT_VERSION=
+  if [ -f "$INSTALL_PATH/version" ]; then
+    CURRENT_VERSION=$(cat "$INSTALL_PATH/version")
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "antigravity-ide ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  curl -o $INSTALL_DIR/antigravity-ide.tar.gz -fsSL "${_URL// /%20}" || return
+  tar xzf $INSTALL_DIR/antigravity-ide.tar.gz -C $INSTALL_DIR/
+  if [ -d "$INSTALL_PATH" ]; then
+    sudo rm -rf $INSTALL_PATH
+  fi
+  sudo /bin/mv "$INSTALL_DIR/Antigravity IDE" $INSTALL_PATH
+  echo "$_VERSION" | sudo tee $INSTALL_PATH/version > /dev/null
+  # agy-ide is the short name the Homebrew cask links as well
+  sudo ln -sf $INSTALL_PATH/bin/antigravity-ide $LOCAL_BIN/antigravity-ide
+  sudo ln -sf $INSTALL_PATH/bin/antigravity-ide $LOCAL_BIN/agy-ide
+  sudo install -Dm644 $INSTALL_PATH/resources/app/resources/linux/code.png /usr/share/pixmaps/antigravity-ide.png
+  # the tarball has no launcher entry
+  sudo tee /usr/share/applications/antigravity-ide.desktop > /dev/null <<DESKTOP
+[Desktop Entry]
+Name=Antigravity IDE
+GenericName=Text Editor
+Exec=$LOCAL_BIN/antigravity-ide %F
+Icon=antigravity-ide
+Type=Application
+StartupWMClass=antigravity-ide
+Categories=TextEditor;Development;IDE;
+DESKTOP
+}
+
+install_antigravity_cli() {
+  _ARCH=$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+  _MANIFEST=$(curl -fsSL "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_${_ARCH}.json")
+  _VERSION=$(echo "$_MANIFEST" | jq -r '.version')
+  _URL=$(echo "$_MANIFEST" | jq -r '.url')
+  if [ -z "$_VERSION" ] || [ "$_VERSION" == "null" ] || [ "$_URL" == "null" ]; then
+    echo "Unable to determine the latest Antigravity CLI release; skipping Antigravity CLI installation."
+    return
+  fi
+
+  INSTALL_PATH=/opt/antigravity-cli
+  LOCAL_BIN=/usr/local/bin
+  CURRENT_VERSION=
+  if [ -f "$INSTALL_PATH/version" ]; then
+    CURRENT_VERSION=$(cat "$INSTALL_PATH/version")
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "antigravity-cli ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  curl -o $INSTALL_DIR/antigravity-cli.tar.gz -fsSL "$_URL" || return
+  tar xzf $INSTALL_DIR/antigravity-cli.tar.gz -C $INSTALL_DIR/
+  sudo mkdir -p $INSTALL_PATH
+  sudo /bin/mv -f $INSTALL_DIR/antigravity $INSTALL_PATH/antigravity
+  echo "$_VERSION" | sudo tee $INSTALL_PATH/version > /dev/null
+  # updates come from this function, as the Homebrew cask's wrapper does
+  sudo tee $LOCAL_BIN/agy > /dev/null <<'WRAPPER'
+#!/bin/bash
+export AGY_CLI_DISABLE_AUTO_UPDATE=true
+exec /opt/antigravity-cli/antigravity "$@"
+WRAPPER
+  sudo chmod 755 $LOCAL_BIN/agy
 }
