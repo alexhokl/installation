@@ -70,6 +70,7 @@ ocaml
 opam
 openapi-generator
 opencode
+openssh
 openssl
 pigz
 pinentry-mac
