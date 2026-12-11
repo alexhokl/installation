@@ -14,6 +14,7 @@ sudo ACCEPT_EULA=Y apt install -y \
 		i3 \
 		i3blocks \
 		i3lock \
+		kiwix \
 		network-manager-l2tp-gnome \
 		network-manager-pptp-gnome \
 		pavucontrol \
