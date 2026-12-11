@@ -28,6 +28,7 @@ update_all() {
   install_hugo
   update_protobuf_flutter
   install_mermaid_ascii
+  install_kiwix_tools
   install_flameshot
   install_qutebrowser
   install_darktable
@@ -46,6 +47,7 @@ install_all() {
   install_npx_skills
   $HOME/git/installation/atuin_mcp_install.sh
   install_mermaid_ascii
+  install_kiwix_tools
   install_flameshot
   install_qutebrowser
   install_darktable
@@ -140,6 +142,28 @@ install_mermaid_ascii() {
   curl -o $INSTALL_DIR/mermaid-ascii.tar.gz -fsSL https://github.com/AlexanderGrooff/mermaid-ascii/releases/download/${_VERSION}/mermaid-ascii_Darwin_arm64.tar.gz || return
   tar xzf $INSTALL_DIR/mermaid-ascii.tar.gz -C $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/mermaid-ascii $LOCAL_BIN/
+}
+
+# kiwix-serve, kiwix-manage and kiwix-search; Homebrew has no formula, so the
+# pinned build is downloaded from download.kiwix.org
+install_kiwix_tools() {
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."kiwix/kiwix-tools"' $HOME/git/installation/versions_on_github.json)
+
+  CURRENT_VERSION=""
+  if [[ -n "$(which kiwix-serve)" ]]; then
+    CURRENT_VERSION=$(kiwix-serve --version | awk '$1 == "kiwix-tools" { print $2; exit }')
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "kiwix-tools ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  curl -o $INSTALL_DIR/kiwix-tools.tar.gz -fsSL https://download.kiwix.org/release/kiwix-tools/kiwix-tools_macos-arm64-${_VERSION}.tar.gz || return
+  tar xzf $INSTALL_DIR/kiwix-tools.tar.gz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/kiwix-tools_macos-arm64-${_VERSION}/kiwix-{manage,search,serve} $LOCAL_BIN/
+  rm -rf "$INSTALL_DIR"
 }
 
 # installs or upgrades an app from a DMG to /Applications

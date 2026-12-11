@@ -50,6 +50,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	indent \
 	jq \
 	kcat \
+	kiwix-tools \
 	kubectl \
 	kubectx \
 	lcov \

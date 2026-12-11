@@ -88,6 +88,10 @@ load helpers
   check_installed install_mermaid_ascii mermaid-ascii
 }
 
+@test "install_kiwix_tools" {
+  check_pinned install_kiwix_tools kiwix-serve kiwix/kiwix-tools "kiwix-serve --version"
+}
+
 # prints the version of an app in /Applications
 app_version() {
   echo "defaults read /Applications/$1/Contents/Info.plist CFBundleShortVersionString"
