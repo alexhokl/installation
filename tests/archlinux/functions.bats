@@ -86,6 +86,10 @@ load helpers
   check_installed install_mermaid_ascii mermaid-ascii
 }
 
+@test "install_agento11y" {
+  check_pinned install_agento11y agento11y grafana/agento11y "agento11y --version"
+}
+
 @test "install_alejandra" {
   check_pinned install_alejandra alejandra kamadorueda/alejandra "alejandra --version"
 }

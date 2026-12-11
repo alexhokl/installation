@@ -6,6 +6,7 @@ derailed/k9s
 derailed/popeye
 deskflow/tap
 github/gh
+grafana/grafana
 hashicorp/tap
 microsoft/mssql-release
 nikitabobko/tap

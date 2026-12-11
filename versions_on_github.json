@@ -2,6 +2,7 @@
   "qishibo/AnotherRedisDesktopManager": "1.7.4",
   "AlexanderGrooff/mermaid-ascii": "1.6.2",
   "kiwix/kiwix-tools": "3.8.2",
+  "grafana/agento11y": "0.58.0",
   "ruby/ruby": "4.0.10",
   "kamadorueda/alejandra": "4.1.0",
   "biomejs/biome": "2.6.9",

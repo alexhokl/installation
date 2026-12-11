@@ -26,6 +26,7 @@ update_all() {
   install_hugo
   update_protobuf_flutter
   install_mermaid_ascii
+  install_agento11y
   install_alejandra
   install_runme
   install_biome
@@ -97,6 +98,7 @@ install_all() {
   install_npx_skills
   $HOME/git/installation/atuin_mcp_install.sh
   install_mermaid_ascii
+  install_agento11y
   install_alejandra
   install_runme
   install_biome
@@ -366,6 +368,28 @@ install_another_redis_desktop_manager() {
   curl -o $INSTALL_DIR/another-redis-desktop-manager -fsSL https://github.com/qishibo/AnotherRedisDesktopManager/releases/download/v${_VERSION}/Another-Redis-Desktop-Manager-linux-${_VERSION}-x86_64.AppImage || return
   chmod u+x $INSTALL_DIR/another-redis-desktop-manager
   sudo /bin/mv -f $INSTALL_DIR/another-redis-desktop-manager /usr/bin/
+}
+
+# agento11y (Grafana coding agent observability); no apt or pacman package,
+# so the pinned GitHub release is installed
+install_agento11y() {
+  LOCAL_BIN=/usr/local/bin
+  _VERSION=$(jq -r '."grafana/agento11y"' $HOME/git/installation/versions_on_github.json)
+
+  CURRENT_VERSION=""
+  if [[ -n "$(which agento11y)" ]]; then
+    CURRENT_VERSION=$(agento11y --version | awk '{ sub(/^v/, "", $1); print $1; exit }')
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "agento11y ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  curl -o $INSTALL_DIR/agento11y.tar.gz -fsSL https://github.com/grafana/agento11y/releases/download/plugins/agento11y/v${_VERSION}/agento11y_${_VERSION}_linux_amd64.tar.gz || return
+  tar xzf $INSTALL_DIR/agento11y.tar.gz -C $INSTALL_DIR/
+  sudo /bin/mv -f $INSTALL_DIR/agento11y $LOCAL_BIN/
+  rm -rf "$INSTALL_DIR"
 }
 
 install_mermaid_ascii() {
