@@ -7,12 +7,11 @@ _TOOLS=(
   "llm"
   "litert-lm"
 )
-# MLX targets Apple silicon; on Linux mlx-lm and mlx-vlm install without a
+# MLX targets Apple silicon; on Linux the MLX tools install without a
 # backend unless a [cpu] or [cuda] extra is chosen, so they are macOS only
 if [ "$(uname -s)" == "Darwin" ]; then
-  _TOOLS+=("mlx-lm" "mlx-vlm")
+  _TOOLS+=("mlx-lm" "mlx-vlm" "mlx-audio")
 fi
-# "mlx-audio --prerelease=allow"
 
 INSTALL_DIR=$(mktemp -d)
 mkdir "$INSTALL_DIR/pypi"

@@ -43,7 +43,7 @@ load helpers
 # bats test_tags=slow
 @test "uv_tools_install.sh" {
   check_up_to_date uv_tools_install.sh uv "All uv tools are up-to-date."
-  for _TOOL in bagels posting llm litert-lm mlx_lm.generate mlx_vlm.generate; do
+  for _TOOL in bagels posting llm litert-lm mlx_lm.generate mlx_vlm.generate mlx_audio.stt.generate; do
     assert_installed "$_TOOL"
   done
 }
