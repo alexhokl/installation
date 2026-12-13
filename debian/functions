@@ -8,6 +8,7 @@ update_all() {
   install_code_server
   install_go_packages
   install_cargo_packages
+  install_liteparse_models
   install_gh_extensions
   install_npx_skills
   # Azure Data Studio was retired in Feb 2026
@@ -88,6 +89,7 @@ install_all() {
   install_code_server
   install_cargo
   install_cargo_packages
+  install_liteparse_models
   install_another_redis_desktop_manager
   install_cloudflared
   # Conversational Actions (gactions) was shut down in 2023

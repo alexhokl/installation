@@ -105,6 +105,17 @@ load helpers
   check_up_to_date install_cargo_packages cargo "All cargo packages are up-to-date."
 }
 
+# bats test_tags=slow
+@test "install_liteparse_models" {
+  # the images have no cargo_packages; lit is built from crates.io
+  run cargo install liteparse
+  assert_success
+  check_up_to_date install_liteparse_models lit
+  run lit models list
+  assert_output_contains "ocria-nano@"
+  [[ "$output" != *incomplete* ]] || fail "ocria-nano is incomplete: $output"
+}
+
 @test "install_another_redis_desktop_manager" {
   check_installed install_another_redis_desktop_manager /usr/bin/another-redis-desktop-manager
 }

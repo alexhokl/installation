@@ -287,6 +287,26 @@ update_npm_packages() {
   rm -rf "$INSTALL_DIR"
 }
 
+# ocria-nano, the OCR model of LiteParse (lit, from cargo_packages); each lit
+# release pins the model version it installs and `lit models pull` downloads
+# it on every run, so it is pulled only when the installed version is not the
+# one the current lit pins (run after install_cargo_packages has updated lit)
+install_liteparse_models() {
+  # `lit models` also tells LiteParse's lit apart from LLVM's lit (pip)
+  if ! lit models list > /dev/null 2>&1; then
+    echo "lit (liteparse) is not installed; run install_cargo_packages first."
+    return 1
+  fi
+  # lit names its pinned version when asked for one it does not install
+  _VERSION=$(lit models pull ocria-nano@0 2>&1 | sed -n 's/.*installs ocria-nano@\([^;]*\);.*/\1/p')
+  CURRENT_VERSION=$(lit models list | awk '$1 ~ /^ocria-nano@/ && !/incomplete/ { sub(/^ocria-nano@/, "", $1); print $1 }')
+  if [ -n "$_VERSION" ] && [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "ocria-nano ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+  lit models pull ocria-nano --quiet
+}
+
 install_npx_skills() {
   _SKILLS_FILE=$HOME/git/installation/npx_skills
   _SKILLS_DIR=$HOME/.agents/skills

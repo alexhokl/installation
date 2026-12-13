@@ -24,6 +24,17 @@ load helpers
   assert_installed cargo
 }
 
+# bats test_tags=slow
+@test "install_liteparse_models" {
+  # the images have no cargo_packages; lit is built from crates.io
+  run cargo install liteparse
+  assert_success
+  check_up_to_date install_liteparse_models lit
+  run lit models list
+  assert_output_contains "ocria-nano@"
+  [[ "$output" != *incomplete* ]] || fail "ocria-nano is incomplete: $output"
+}
+
 @test "install_slack_cli" {
   # the installer's argument is the name of the command
   check_installed install_slack_cli slack-cli

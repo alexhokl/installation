@@ -8,6 +8,7 @@ update_all() {
   install_go_packages
   rustup install stable
   install_cargo_packages
+  install_liteparse_models
   install_opam_packages
   install_vscode_extensions
   install_dotnet_tools
@@ -38,6 +39,8 @@ install_all() {
   install_another_redis_desktop_manager
   install_gcpdiag
   rustup install stable
+  # cargo_packages (lit) are installed by setup.sh before install_all
+  install_liteparse_models
   install_slack_cli
   $HOME/git/installation/uv_tools_install.sh
   install_pipx_packages
