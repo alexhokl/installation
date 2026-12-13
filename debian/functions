@@ -56,6 +56,7 @@ update_all() {
   install_typst
   install_sqlcmd
   install_opencode
+  install_openwork
   install_vhs
   install_zig
   install_antigravity
@@ -128,6 +129,7 @@ install_all() {
   install_typst
   install_sqlcmd
   install_opencode
+  install_openwork
   install_vhs
   install_zig
   install_antigravity
@@ -958,6 +960,35 @@ install_opencode() {
   curl -o $INSTALL_DIR/opencode.tar.gz -fsSL https://github.com/anomalyco/opencode/releases/download/${_VERSION}/opencode-linux-${_ARCH}.tar.gz || return
   tar xzf $INSTALL_DIR/opencode.tar.gz -C $INSTALL_DIR/
   sudo /bin/mv -f $INSTALL_DIR/opencode $LOCAL_BIN/
+}
+
+# OpenWork desktop app; no apt package or .deb, so the pinned AppImage of the
+# GitHub release is installed. An AppImage has no --version, so the installed
+# tag is recorded in a file next to it
+install_openwork() {
+  LOCAL_BIN=/usr/local/bin
+  _TAG_FILE=/usr/local/share/openwork-release
+  _VERSION=$(jq -r '."different-ai/openwork"' $HOME/git/installation/versions_on_github.json)
+
+  CURRENT_VERSION=
+  if [ -x $LOCAL_BIN/openwork ] && [ -f $_TAG_FILE ]; then
+    CURRENT_VERSION=$(cat $_TAG_FILE)
+  fi
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "openwork ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  _ARCH=x86_64
+  if [ "$(uname -m)" == "aarch64" ]; then
+    _ARCH=arm64
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  curl -o $INSTALL_DIR/openwork -fsSL https://github.com/different-ai/openwork/releases/download/v${_VERSION}/openwork-linux-${_ARCH}-${_VERSION}.AppImage || return
+  chmod +x $INSTALL_DIR/openwork
+  sudo /bin/mv -f $INSTALL_DIR/openwork $LOCAL_BIN/ && echo "$_VERSION" | sudo tee $_TAG_FILE > /dev/null
+  rm -rf "$INSTALL_DIR"
 }
 
 install_ttyd() {

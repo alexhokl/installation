@@ -282,6 +282,10 @@ load helpers
   check_up_to_date install_opencode opencode
 }
 
+@test "install_openwork" {
+  check_pinned install_openwork /usr/local/bin/openwork different-ai/openwork "cat /usr/local/share/openwork-release"
+}
+
 @test "install_vhs" {
   check_pinned install_vhs vhs charmbracelet/vhs "vhs --version"
   run ttyd --version
