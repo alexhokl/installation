@@ -143,6 +143,10 @@ install_cargo_packages() {
     fi
     if [ -n "$_CURRENT_VERSION" ] && [ "$_CURRENT_VERSION" == "$_LATEST_VERSION" ]; then
       echo "$_NAME ($_CURRENT_VERSION) is up-to-date."
+    elif [ -n "$_LATEST_VERSION" ]; then
+      # the version found in the index; a bare name can resolve to an older
+      # one from a stale local index and is then skipped as already installed
+      echo "$_NAME@$_LATEST_VERSION" >> "$INSTALL_DIR/to_install"
     else
       echo "$_NAME" >> "$INSTALL_DIR/to_install"
     fi
