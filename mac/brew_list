@@ -14,6 +14,7 @@ calibre
 charmbracelet/tap/wishlist
 cloudflare/cloudflare/cloudflared
 cmake
+cmctl
 code-server
 coreutils
 curl

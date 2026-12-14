@@ -19,6 +19,7 @@ ccid
 clang
 cloudflared
 cmake
+cmctl
 cups
 cups-pdf
 dart-sass

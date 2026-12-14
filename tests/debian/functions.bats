@@ -273,6 +273,10 @@ load helpers
   check_pinned install_kompose kompose kubernetes/kompose "kompose version"
 }
 
+@test "install_cmctl" {
+  check_pinned install_cmctl cmctl cert-manager/cmctl "cmctl version --client"
+}
+
 @test "install_sampler" {
   check_pinned install_sampler sampler sqshq/sampler "sampler --version 2>&1"
 }
