@@ -265,6 +265,10 @@ load helpers
   check_pinned install_popeye popeye derailed/popeye "dpkg-query -W -f='\${Version}' popeye"
 }
 
+@test "install_pdfcraft" {
+  check_pinned install_pdfcraft pdfcraft storytold/pdfcraft "dpkg-query -W -f='\${Version}' pdfcraft"
+}
+
 @test "install_bruno" {
   check_pinned install_bruno bruno usebruno/bruno "dpkg-query -W -f='\${Version}' bruno"
 }

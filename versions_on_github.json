@@ -34,5 +34,6 @@
   "flameshot-org/flameshot": "15.0.0",
   "qutebrowser/qutebrowser": "3.7.0",
   "darktable-org/darktable": "5.6.2",
-  "different-ai/openwork": "0.18.79"
+  "different-ai/openwork": "0.18.79",
+  "storytold/pdfcraft": "0.23.2"
 }

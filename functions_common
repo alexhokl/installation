@@ -152,16 +152,18 @@ install_cargo_packages() {
     fi
   done < "$_CARGO_PACKAGES_FILE"
 
-  # git crates: install when missing or the remote HEAD has moved
+  # git crates: <url> [<package>] (the package is needed when the repository
+  # is a workspace with several binaries); install when missing or the
+  # remote HEAD has moved
   : > "$INSTALL_DIR/to_install_git"
-  while read -r _URL; do
+  while read -r _URL _PACKAGE; do
     [ -z "$_URL" ] && continue
-    _CURRENT_COMMIT=$(awk -v u="$_URL" 'index($3, u "#") == 1 { sub(/.*#/, "", $3); print $3 }' "$INSTALL_DIR/installed" | tail -1)
+    _CURRENT_COMMIT=$(awk -v u="$_URL" -v p="$_PACKAGE" '(p == "" || $1 == p) && index($3, u "#") == 1 { sub(/.*#/, "", $3); print $3 }' "$INSTALL_DIR/installed" | tail -1)
     _LATEST_COMMIT=$(GIT_CONFIG_GLOBAL=/dev/null git ls-remote "$_URL" HEAD 2> /dev/null | awk '{ print $1 }')
     if [ -n "$_CURRENT_COMMIT" ] && [ -n "$_LATEST_COMMIT" ] && [[ "$_LATEST_COMMIT" == "$_CURRENT_COMMIT"* ]]; then
       echo "$_URL ($_CURRENT_COMMIT) is up-to-date."
     else
-      echo "$_URL" >> "$INSTALL_DIR/to_install_git"
+      echo "$_URL $_PACKAGE" >> "$INSTALL_DIR/to_install_git"
     fi
   done < "$_CARGO_GIT_PACKAGES_FILE"
 
@@ -169,7 +171,10 @@ install_cargo_packages() {
     xargs cargo install < "$INSTALL_DIR/to_install"
   fi
   if [ -s "$INSTALL_DIR/to_install_git" ]; then
-    xargs -n 1 cargo install --git < "$INSTALL_DIR/to_install_git"
+    while read -r _URL _PACKAGE; do
+      # shellcheck disable=SC2086 # an empty package expands to nothing
+      cargo install --locked --git "$_URL" $_PACKAGE
+    done < "$INSTALL_DIR/to_install_git"
   fi
   if [ ! -s "$INSTALL_DIR/to_install" ] && [ ! -s "$INSTALL_DIR/to_install_git" ]; then
     echo "All cargo packages are up-to-date."

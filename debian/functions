@@ -50,6 +50,7 @@ update_all() {
   install_opam_packages
   install_k9s
   install_popeye
+  install_pdfcraft
   install_bruno
   install_kompose
   install_cmctl
@@ -125,6 +126,7 @@ install_all() {
   install_opam_packages
   install_k9s
   install_popeye
+  install_pdfcraft
   install_bruno
   install_kompose
   install_cmctl
@@ -830,6 +832,22 @@ install_k9s() {
 
 install_popeye() {
   install_github_deb popeye derailed/popeye popeye_linux_ARCH.deb
+}
+
+install_pdfcraft() {
+  _VERSION=$(jq -r '."storytold/pdfcraft"' $HOME/git/installation/versions_on_github.json)
+  # the .deb version carries a Debian revision (0.23.2-1)
+  CURRENT_VERSION=$(dpkg-query -W -f='${Version}' pdfcraft 2> /dev/null | sed 's/-[^-]*$//' || true)
+
+  if [ "$CURRENT_VERSION" == "$_VERSION" ]; then
+    echo "pdfcraft ($CURRENT_VERSION) is up-to-date."
+    return
+  fi
+
+  INSTALL_DIR=$(mktemp -d)
+  # release assets are named after uname -m (x86_64, aarch64), not the dpkg architecture
+  curl -o $INSTALL_DIR/pdfcraft.deb -fsSL https://github.com/storytold/pdfcraft/releases/download/v${_VERSION}/pdfcraft-${_VERSION}-linux-$(uname -m).deb || return
+  sudo apt install -y $INSTALL_DIR/pdfcraft.deb
 }
 
 install_bruno() {
