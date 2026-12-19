@@ -110,5 +110,11 @@ if [ "$IS_CONTAINER" != "true" ]; then
   cd $HOME
 fi
 
+# rex: personal server, started at boot via rex.socket and lingering; needs
+# a systemd user manager, which containers do not have
+if [ "$IS_CONTAINER" != "true" ]; then
+  rex server install
+fi
+
 sudo sed -i -e 's/#\ en_GB\.UTF\-8/en_GB\.UTF\-8/g' /etc/locale.gen
 sudo locale-gen
