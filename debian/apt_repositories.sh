@@ -75,6 +75,13 @@ echo "deb [arch=$_ARCH signed-by=/usr/share/keyrings/hashicorp-archive-keyring.g
 curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey | gpg --dearmor | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
 echo "deb [signed-by=/usr/share/keyrings/helm.gpg] https://packages.buildkite.com/helm-linux/helm-debian/any/ any main" | sudo tee $SOURCE_LIST_DIR/helm-stable-debian.list
 
+# rex (Superlogical terminal multiplexer)
+# Debian and Ubuntu have an unrelated rex ((R)?ex, Perl) with a higher
+# version; the pin makes apt take rex from Superlogical only
+curl -fsSL https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg | sudo install -m 0644 /dev/stdin /usr/share/keyrings/rex-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/rex-archive-keyring.gpg] https://pkgs.superlogical.com/rex/apt stable main" | sudo tee $SOURCE_LIST_DIR/rex.list
+printf '%s\n' 'Package: rex' 'Pin: origin pkgs.superlogical.com' 'Pin-Priority: 1001' '' 'Package: rex' 'Pin: release *' 'Pin-Priority: -1' | sudo install -m 0644 /dev/stdin /etc/apt/preferences.d/rex
+
 echo "wireshark-common wireshark-common/install-setuid boolean true" | sudo debconf-set-selections
 
 # universe is an Ubuntu-only component; add-apt-repository comes from

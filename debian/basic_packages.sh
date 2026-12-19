@@ -111,6 +111,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	rclone \
 	redis-server \
 	redis-tools \
+	rex \
 	sane-utils \
 	scdaemon \
 	snapd \
