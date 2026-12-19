@@ -281,6 +281,10 @@ load helpers
   check_pinned install_cmctl cmctl cert-manager/cmctl "cmctl version --client"
 }
 
+@test "install_mddog" {
+  check_pinned install_mddog mdd qu8n/mddog "mdd --version"
+}
+
 @test "install_sampler" {
   check_pinned install_sampler sampler sqshq/sampler "sampler --version 2>&1"
 }

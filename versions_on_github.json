@@ -25,6 +25,7 @@
   "usebruno/bruno": "4.4.0",
   "kubernetes/kompose": "1.39.0",
   "cert-manager/cmctl": "2.6.2",
+  "qu8n/mddog": "1.18.0",
   "sqshq/sampler": "1.1.0",
   "smallstep/cli": "0.31.0",
   "typst/typst": "0.15.1",
