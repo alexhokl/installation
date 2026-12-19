@@ -7,6 +7,8 @@ atuin
 autoconf
 automake
 aws-cli-v2
+base
+base-devel
 bash-completion
 bat
 biome
@@ -24,14 +26,17 @@ cups
 cups-pdf
 dart-sass
 debugedit
+dhclient
 dkms
 dnsutils
 docker
 docker-buildx
 docker-compose
+dosfstools
 dotnet-sdk
 dpkg
 duf
+e2fsprogs
 exfat-utils
 ffmpeg
 flex
@@ -67,6 +72,7 @@ librdkafka
 libtool
 libwebp
 libyaml
+linux
 llama-cpp
 lsb-release
 luarocks
@@ -90,6 +96,7 @@ openapi-generator
 openssh
 openvpn
 ovmf
+pacman-contrib
 perl-image-exiftool
 pigz
 pkg-config
@@ -102,7 +109,9 @@ qemu
 qemu-system-x86
 rclone
 redis
+reflector
 ripgrep
+rsync
 ruby
 ruff
 rustup
@@ -115,6 +124,7 @@ sshfs
 step-cli
 strace
 stylua
+sudo
 tailscale
 taplo-cli
 terraform
