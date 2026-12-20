@@ -24,6 +24,12 @@ load helpers
   assert_installed cargo
 }
 
+# a step of update_all: the latest LTS from n (Homebrew); a second run finds
+# the installed node up to date
+@test "update_node" {
+  check_up_to_date update_node "$HOME/n/bin/node"
+}
+
 # bats test_tags=slow
 @test "install_liteparse_models" {
   # the images have no cargo_packages; lit is built from crates.io

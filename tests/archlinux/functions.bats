@@ -32,6 +32,12 @@ load helpers
   assert_output_contains "$HOME/.npm-global"
 }
 
+# a step of update_all: n-update and the latest LTS; a second run finds the
+# installed node up to date
+@test "update_node" {
+  check_up_to_date update_node "$HOME/n/bin/node"
+}
+
 @test "install_sc_im" {
   check_installed install_sc_im sc-im
 }
