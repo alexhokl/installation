@@ -84,7 +84,7 @@ mkdir -p $HOME/.config/Code/User
 repo_file vscode_settings.json > $HOME/.config/Code/User/settings.json
 repo_file dotnet_tools | xargs -n 1 dotnet tool install -g
 repo_file krew_list | xargs -n 1 kubectl krew install
-repo_file npm-list.txt | xargs -n 1 npm i -g
+repo_file npm-list.txt | xargs -n 1 npm i -g --allow-scripts="$NPM_ALLOW_SCRIPTS"
 
 if pacman -Q vim > /dev/null 2>&1; then
   sudo pacman -R --noconfirm vim
