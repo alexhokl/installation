@@ -113,6 +113,8 @@ if [ "$IS_CONTAINER" != "true" ]; then
   sudo systemctl enable NetworkManager
   sudo systemctl enable pcscd
   sudo systemctl enable tailscaled
+  # weekly trim of the pacman cache (paccache, pacman-contrib), keeping 3 versions
+  sudo systemctl enable --now paccache.timer
   configure_reflector
   configure_zram
   systemctl --user enable pipewire

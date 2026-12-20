@@ -176,3 +176,5 @@ $USER_SETUP_SCRIPT_FILE
 `user_setup.sh` runs `configure_reflector` (in `archlinux/functions`), which
 replaces the image's unsorted mirrorlist with the 10 fastest https mirrors in
 Taiwan, Hong Kong and Japan, and enables `reflector.timer` to refresh it weekly.
+It also enables `paccache.timer`, which trims `/var/cache/pacman/pkg` weekly
+to the last 3 versions of each package.
