@@ -3,7 +3,7 @@
 source $HOME/git/installation/functions_common
 
 update_all() {
-  sudo pacman -Sy --noconfirm archlinux-keyring;
+  sudo pacman -Sy --needed --noconfirm archlinux-keyring;
   sudo pacman -Syu --noconfirm;
   configure_rust
   yay -Syu --noconfirm --answerclean A --answerdiff N;
@@ -31,6 +31,23 @@ update_all() {
   install_alejandra
   install_runme
   $HOME/git/installation/uv_tools_install.sh
+}
+
+configure_reflector() {
+  # the mirrorlist of a fresh install (e.g. the GCE image) is a long unsorted
+  # list with dead mirrors; keep a short, fast list refreshed weekly
+  sudo mkdir -p /etc/xdg/reflector
+  printf '%s\n' \
+    '--save /etc/pacman.d/mirrorlist' \
+    '--protocol https' \
+    '--country TW,HK,JP' \
+    '--age 12' \
+    '--latest 20' \
+    '--fastest 10' \
+    '--sort rate' | sudo tee /etc/xdg/reflector/reflector.conf > /dev/null
+  sudo systemctl enable --now reflector.timer
+  sudo systemctl start reflector.service
+  sudo rm -f /etc/pacman.d/mirrorlist.pacnew
 }
 
 install_all() {

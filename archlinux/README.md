@@ -172,3 +172,7 @@ curl -o $USER_SETUP_SCRIPT_FILE -sSL https://raw.githubusercontent.com/alexhokl/
 chmod +x $USER_SETUP_SCRIPT_FILE
 $USER_SETUP_SCRIPT_FILE
 ```
+
+`user_setup.sh` runs `configure_reflector` (in `archlinux/functions`), which
+replaces the image's unsorted mirrorlist with the 10 fastest https mirrors in
+Taiwan, Hong Kong and Japan, and enables `reflector.timer` to refresh it weekly.
