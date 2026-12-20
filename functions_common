@@ -167,13 +167,19 @@ install_cargo_packages() {
     fi
   done < "$_CARGO_GIT_PACKAGES_FILE"
 
+  # cargo install builds in $TMPDIR (cargo-install*), which can take GBs and
+  # fill a tmpfs /tmp; build on disk instead and clear what an interrupted
+  # run left behind
+  _CARGO_TMPDIR=$HOME/.cache/cargo-install
+  mkdir -p "$_CARGO_TMPDIR"
+  rm -rf "$_CARGO_TMPDIR"/cargo-install*
   if [ -s "$INSTALL_DIR/to_install" ]; then
-    xargs cargo install < "$INSTALL_DIR/to_install"
+    TMPDIR="$_CARGO_TMPDIR" xargs cargo install < "$INSTALL_DIR/to_install"
   fi
   if [ -s "$INSTALL_DIR/to_install_git" ]; then
     while read -r _URL _PACKAGE; do
       # shellcheck disable=SC2086 # an empty package expands to nothing
-      cargo install --locked --git "$_URL" $_PACKAGE
+      TMPDIR="$_CARGO_TMPDIR" cargo install --locked --git "$_URL" $_PACKAGE
     done < "$INSTALL_DIR/to_install_git"
   fi
   if [ ! -s "$INSTALL_DIR/to_install" ] && [ ! -s "$INSTALL_DIR/to_install_git" ]; then
