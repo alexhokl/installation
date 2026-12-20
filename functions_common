@@ -174,7 +174,10 @@ install_cargo_packages() {
   mkdir -p "$_CARGO_TMPDIR"
   rm -rf "$_CARGO_TMPDIR"/cargo-install*
   if [ -s "$INSTALL_DIR/to_install" ]; then
-    TMPDIR="$_CARGO_TMPDIR" xargs cargo install < "$INSTALL_DIR/to_install"
+    # one crate per call: given several, cargo refreshes the index entry of
+    # the first only and fails the others ("could not find ... with
+    # version") when their cached entries predate the requested version
+    TMPDIR="$_CARGO_TMPDIR" xargs -n 1 cargo install < "$INSTALL_DIR/to_install"
   fi
   if [ -s "$INSTALL_DIR/to_install_git" ]; then
     while read -r _URL _PACKAGE; do
