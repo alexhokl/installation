@@ -119,6 +119,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	ssh \
 	sshfs \
 	strace \
+	systemd-zram-generator \
 	tailscale \
 	terraform \
 	tmux \

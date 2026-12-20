@@ -110,6 +110,11 @@ if [ "$IS_CONTAINER" != "true" ]; then
   cd $HOME
 fi
 
+# compressed swap in RAM; containers and Crostini cannot create zram devices
+if [ "$IS_CROSTINI" != "true" ] && [ "$IS_CONTAINER" != "true" ]; then
+  configure_zram
+fi
+
 # rex: personal server, started at boot via rex.socket and lingering; needs
 # a systemd user manager, which containers do not have
 if [ "$IS_CONTAINER" != "true" ]; then

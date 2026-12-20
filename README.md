@@ -59,7 +59,7 @@ Comparison of what each platform's setup installs. Sources: `mac/brew_list`, `ma
 
 ### Arch Linux + Debian, not macOS
 
-rclone (Google Drive clone), sshfs (mounting SFTP, Linux only), krew plugin `ingress-nginx` (no macOS arm64 build), indent (MacOS has it own version), Proton VPN (MacOS has it own version), qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, plus Linux desktop: i3, i3blocks, i3lock, rofi, scrot, xclip, xdotool, ufw, NetworkManager + l2tp (Debian adds libreswan, xl2tpd; Arch gets xl2tpd and an IPsec daemon through `networkmanager-l2tp`), blueman, light (i3 brightness keys), pavucontrol, rxvt-unicode (`$TERMINAL`), xcompmgr (`.Xprofile`), pcscd + ccid (smartcard; built into macOS)
+rclone (Google Drive clone), sshfs (mounting SFTP, Linux only), krew plugin `ingress-nginx` (no macOS arm64 build), indent (MacOS has it own version), Proton VPN (MacOS has it own version), qemu/virt-manager/ovmf, snapd, sane/scanning, cups-pdf, plus Linux desktop: i3, i3blocks, i3lock, rofi, scrot, xclip, xdotool, ufw, NetworkManager + l2tp (Debian adds libreswan, xl2tpd; Arch gets xl2tpd and an IPsec daemon through `networkmanager-l2tp`), blueman, light (i3 brightness keys), pavucontrol, rxvt-unicode (`$TERMINAL`), xcompmgr (`.Xprofile`), pcscd + ccid (smartcard; built into macOS), zram swap (`configure_zram` with zram-generator; macOS compresses memory by itself)
 
 ### macOS + Arch, not Debian
 

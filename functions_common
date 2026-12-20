@@ -253,6 +253,17 @@ install_go_packages() {
   rm -rf "$INSTALL_DIR"
 }
 
+# compressed swap in RAM (zram-generator, Linux only): a zstd zram device the
+# size of RAM, so builds on a machine without swap (go install, cargo install
+# on the 4 GB GCE VM) are not killed by the OOM killer; systemd sets it up again
+# at every boot. macOS compresses memory by itself.
+configure_zram() {
+  printf '%s\n' '[zram0]' 'zram-size = ram' 'compression-algorithm = zstd' \
+    | sudo tee /etc/systemd/zram-generator.conf > /dev/null
+  sudo systemctl daemon-reload
+  sudo systemctl start systemd-zram-setup@zram0.service
+}
+
 # n and the latest LTS of node in $N_PREFIX; n-update comes with n-install
 # (Arch Linux, Debian), Homebrew updates n on macOS. Run before update_npm,
 # as a new node brings its own npm.

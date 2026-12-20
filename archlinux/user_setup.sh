@@ -114,6 +114,7 @@ if [ "$IS_CONTAINER" != "true" ]; then
   sudo systemctl enable pcscd
   sudo systemctl enable tailscaled
   configure_reflector
+  configure_zram
   systemctl --user enable pipewire
   systemctl --user enable pipewire-pulse
   # rex (from the AUR): personal server, started at boot via rex.socket and
