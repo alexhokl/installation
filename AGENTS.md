@@ -56,7 +56,6 @@ installation/
 │   ├── setup.sh              # Disk partitioning + base install (run as root)
 │   ├── root_setup.sh         # Post-chroot root configuration
 │   ├── user_setup.sh         # User-level setup
-│   ├── user_setup_crostini.sh# Crostini (ChromeOS) variant
 │   ├── functions             # Arch-specific Bash functions
 │   ├── basic_packages        # pacman packages
 │   ├── aur_packages          # AUR packages (yay)

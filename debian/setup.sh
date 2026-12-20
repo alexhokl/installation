@@ -24,11 +24,6 @@ run_repo_script() {
   repo_file "$1" | bash
 }
 
-# crostini has no desktop; uname -i returns "unknown" on Debian even on bare metal
-IS_CROSTINI=false
-if [ -f /dev/.cros_milestone ]; then
-  IS_CROSTINI=true
-fi
 # containers (the tests in tests/debian) have no systemd, desktop or
 # credentials for private repositories
 if [ -z "$IS_CONTAINER" ]; then
@@ -45,7 +40,7 @@ sudo apt -y upgrade
 
 # packages first: pyenv needs git and the build dependencies to compile python
 run_repo_script debian/basic_packages.sh
-if [ "$IS_CROSTINI" != "true" ] && [ "$IS_CONTAINER" != "true" ]; then
+if [ "$IS_CONTAINER" != "true" ]; then
   run_repo_script debian/ui_packages.sh
   run_repo_script debian/desktop_packages.sh
 fi
@@ -60,7 +55,7 @@ fi
 if [ ! -d $HOME/git/installation ]; then
   git clone https://github.com/alexhokl/installation $HOME/git/installation
 fi
-if [ "$IS_CROSTINI" != "true" ] && [ "$IS_CONTAINER" != "true" ]; then
+if [ "$IS_CONTAINER" != "true" ]; then
   git clone https://github.com/vivien/i3blocks-contrib $HOME/.config/i3blocks
 fi
 popd
@@ -78,7 +73,7 @@ if [ "$IS_CONTAINER" != "true" ]; then
   install_flutter
 fi
 
-if [ "$IS_CROSTINI" != "true" ] && [ "$IS_CONTAINER" != "true" ]; then
+if [ "$IS_CONTAINER" != "true" ]; then
 	sudo snap install helm --classic
 	sudo snap install slack
 fi
@@ -110,8 +105,8 @@ if [ "$IS_CONTAINER" != "true" ]; then
   cd $HOME
 fi
 
-# compressed swap in RAM; containers and Crostini cannot create zram devices
-if [ "$IS_CROSTINI" != "true" ] && [ "$IS_CONTAINER" != "true" ]; then
+# compressed swap in RAM; containers cannot create zram devices
+if [ "$IS_CONTAINER" != "true" ]; then
   configure_zram
 fi
 

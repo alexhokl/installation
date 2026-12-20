@@ -11,7 +11,6 @@ SCRIPTS=(
   archlinux/root_setup.sh
   archlinux/setup.sh
   archlinux/user_setup.sh
-  archlinux/user_setup_crostini.sh
   functions_common
   uv_tools_install.sh
   atuin_mcp_install.sh
