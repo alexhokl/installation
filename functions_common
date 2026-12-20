@@ -444,6 +444,13 @@ update_python_packages() {
   _REQUIREMENTS_FILE=$HOME/git/installation/requirements.txt
   INSTALL_DIR=$(mktemp -d)
   mkdir "$INSTALL_DIR/pypi"
+  # PyPI's torch for Linux is the CUDA build, which pulls GBs of nvidia-*
+  # wheels; without an NVIDIA GPU, take torch from PyTorch's CPU index
+  _TORCH_PACKAGES="torch torchvision torchaudio"
+  _TORCH_INDEX=""
+  if [ "$(uname -s)" == "Linux" ] && [ -z "$(command -v nvidia-smi)" ]; then
+    _TORCH_INDEX=https://download.pytorch.org/whl/cpu
+  fi
 
   # installed distributions (tab-separated):
   # <normalised name> <version> <vcs url or -> <commit or ->
@@ -470,7 +477,8 @@ update_python_packages() {
     if [ -s "$INSTALL_DIR/pypi/$_NAME" ]; then
       _LATEST_VERSION=$(jq -r '.info.version // empty' "$INSTALL_DIR/pypi/$_NAME")
     fi
-    if [ -n "$_CURRENT_VERSION" ] && [ "$_CURRENT_VERSION" == "$_LATEST_VERSION" ]; then
+    # a local version label (2.14.1+cpu from the CPU index) is not on PyPI
+    if [ -n "$_CURRENT_VERSION" ] && [ "${_CURRENT_VERSION%%+*}" == "$_LATEST_VERSION" ]; then
       echo "$_NAME ($_CURRENT_VERSION) is up-to-date."
     elif [ "$_NAME" == "pip" ]; then
       _PIP_OUTDATED=1
@@ -496,7 +504,27 @@ update_python_packages() {
     python -m pip install --upgrade --user pip
   fi
   if [ -s "$INSTALL_DIR/to_install" ]; then
-    xargs python -m pip install --upgrade --user < "$INSTALL_DIR/to_install"
+    # torch first and on its own, so packages depending on it (easyocr) find
+    # it installed, and a failed torch download does not block the others
+    : > "$INSTALL_DIR/to_install_torch"
+    : > "$INSTALL_DIR/to_install_other"
+    while read -r _NAME; do
+      if [[ " $_TORCH_PACKAGES " == *" $_NAME "* ]]; then
+        echo "$_NAME" >> "$INSTALL_DIR/to_install_torch"
+      else
+        echo "$_NAME" >> "$INSTALL_DIR/to_install_other"
+      fi
+    done < "$INSTALL_DIR/to_install"
+    if [ -s "$INSTALL_DIR/to_install_torch" ]; then
+      if [ -n "$_TORCH_INDEX" ]; then
+        xargs python -m pip install --upgrade --user --index-url "$_TORCH_INDEX" < "$INSTALL_DIR/to_install_torch"
+      else
+        xargs python -m pip install --upgrade --user < "$INSTALL_DIR/to_install_torch"
+      fi
+    fi
+    if [ -s "$INSTALL_DIR/to_install_other" ]; then
+      xargs python -m pip install --upgrade --user < "$INSTALL_DIR/to_install_other"
+    fi
   fi
   # pip skips a git package whose version is unchanged even if its commit moved,
   # so force a reinstall of the package alone, then install any new dependencies
