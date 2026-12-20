@@ -1003,9 +1003,9 @@ install_sqlcmd() {
 }
 
 install_opencode() {
-  # the "latest" release of anomalyco/opencode points at an old 1.x build, so
-  # the newest release is looked up here instead of being pinned
-  _VERSION=$(curl -fsSL "https://api.github.com/repos/anomalyco/opencode/releases?per_page=1" | jq -r '.[0].tag_name')
+  # follows the latest release instead of a pin; /releases/latest, as the
+  # repository also publishes other tags (process-daemon-*, cli-rs-*)
+  _VERSION=$(curl -fsSL "https://api.github.com/repos/anomalyco/opencode/releases/latest" | jq -r '.tag_name')
   if [ -z "$_VERSION" ] || [ "$_VERSION" == "null" ]; then
     echo "Unable to determine the latest opencode release; skipping opencode installation."
     return

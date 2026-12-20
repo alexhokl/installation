@@ -1,6 +1,7 @@
 age
 alejandra
 android-platform-tools
+anomalyco/tap/opencode-v2
 asciinema
 awscli
 bash
@@ -72,7 +73,6 @@ neovim
 ocaml
 opam
 openapi-generator
-opencode
 openssh
 openssl
 pigz
