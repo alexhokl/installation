@@ -114,6 +114,7 @@ sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt install -y \
 	rex \
 	sane-utils \
 	scdaemon \
+	shellcheck \
 	snapd \
 	socat \
 	ssh \

@@ -118,6 +118,7 @@ ruff
 rustup
 sane
 sane-airscan
+shellcheck
 signal-desktop
 simple-scan
 socat
